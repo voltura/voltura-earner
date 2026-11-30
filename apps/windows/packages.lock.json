@@ -4,9 +4,35 @@
     "net10.0-windows7.0": {
       "MiniExcel": {
         "type": "Direct",
-        "requested": "[1.46.0, )",
-        "resolved": "1.46.0",
-        "contentHash": "IMmli1Hc3/Axst8hcuUx30q/2HTKH2f3nmduiy59wvpth1u0881fZMEMAy4Inl3GBkdrVXA8UUpF5lyoWREdLQ=="
+        "requested": "[2.0.1, )",
+        "resolved": "2.0.1",
+        "contentHash": "O/2rZSW1bdVoh2TgFhdRdZP/tP6WPYPLoAsrXgAYj/5LPDcis66ujc2IxaEUWqA2MoLnn+aXxzqwfmFVRQNjOQ==",
+        "dependencies": {
+          "MiniExcel.Core": "2.0.1",
+          "MiniExcel.Csv": "2.0.1",
+          "MiniExcel.OpenXml": "2.0.1"
+        }
+      },
+      "MiniExcel.Core": {
+        "type": "Transitive",
+        "resolved": "2.0.1",
+        "contentHash": "THe8j1xqrPPSB4im4ATqOW14vPo2SkYhazkZ6FTaZzUW8N4FpjVNir2Ge/kO8bZQdojSXXN2FfO0BsVzFMAWEg=="
+      },
+      "MiniExcel.Csv": {
+        "type": "Transitive",
+        "resolved": "2.0.1",
+        "contentHash": "Go5PMT1cL6m3uDCL6+hqjFHF4AeNiiQHs3bd9VDTXFYDYNV91fmjgGqHdvv5tHr1pDlmAayzQjbZb3fGHR3GaA==",
+        "dependencies": {
+          "MiniExcel.Core": "2.0.1"
+        }
+      },
+      "MiniExcel.OpenXml": {
+        "type": "Transitive",
+        "resolved": "2.0.1",
+        "contentHash": "Wq8XtVNs/ozA32JfdPy8DQG1d7PPdL2EzDOCRlECOOlIiLs4fJvefNJCI+2LrWeOUDzqafMtW0PeB77NEeJj2g==",
+        "dependencies": {
+          "MiniExcel.Core": "2.0.1"
+        }
       }
     },
     "net10.0-windows7.0/win-x64": {}
