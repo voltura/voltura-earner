@@ -79,7 +79,13 @@
 </section>
 
 <section class="section download" id="download" aria-labelledby="download-title">
-  <div class="download-copy"><p class="eyebrow">Get Voltura Earner</p><h2 id="download-title">Start with a clearer day.</h2><p>Download a Windows installer or the portable ZIP for 64-bit Windows.</p><a class="button button-primary" href="https://github.com/voltura/voltura-earner/releases/latest">Download for Windows</a></div>
+  <div class="download-copy">
+    <p class="eyebrow">Get Voltura Earner</p>
+    <h2 id="download-title">Start with a clearer day.</h2>
+    <p>Download a Windows installer or the portable ZIP for 64-bit Windows.</p>
+    <a class="button button-primary" href="https://github.com/voltura/voltura-earner/releases/latest">Download for Windows</a>
+    <p>Both installers have a timestamped Voltura AB signature. The certificate is self-signed, so Microsoft Defender SmartScreen may show “Unknown publisher.” You can check the signer under Properties → Digital Signatures.</p>
+  </div>
   <div class="package-list" aria-label="Package types">
     <article class="package recommended"><div><span class="package-label">Recommended</span><h3>Standard installer</h3></div><p>A smaller download. Installs the Microsoft .NET 10 Desktop Runtime if needed.</p><code>Setup-…-win-x64.exe</code></article>
     <article class="package"><div><h3>Offline installer</h3></div><p>Includes the runtime, without a separate runtime download.</p><code>Setup-…-win-x64-full.exe</code></article>
@@ -111,6 +117,6 @@
 </section>
 
 <section class="project-strip" aria-label="Project and support">
-  <div class="badges"><a href="https://github.com/voltura/voltura-earner"><img src="https://img.shields.io/github/stars/voltura/voltura-earner?style=flat-square&amp;color=12a894" alt="GitHub stars"></a></div>
+  <div class="badges"><a href="https://github.com/voltura/voltura-earner"><img src="https://img.shields.io/github/stars/voltura/voltura-earner?style=flat&amp;label=GitHub%20stars&amp;labelColor=142641&amp;color=245bd6" alt="GitHub stars"></a></div>
   <p><a href="https://www.paypal.com/donate?hosted_button_id=7PN65YXN64DBG">Support Voltura</a> · <a href="https://ko-fi.com/G2G74W5F8">Buy me a coffee</a></p>
 </section>
