@@ -8,7 +8,7 @@
     </div>
   </div>
   <div class="dial">
-    <img class="screen" src="docs/images/voltura-earner.png" width="1062" height="1146" alt="Five hours and fifteen minutes worked, with 4,725 SEK after daily costs. Sample data.">
+    <a class="preview" href="docs/images/voltura-earner.png" aria-label="Enlarge Today screenshot"><img class="screen" data-light="docs/images/light.png" src="docs/images/voltura-earner.png" width="1062" height="1146" alt="Five hours and fifteen minutes worked, with 4,725 SEK after daily costs. Sample data."></a>
   </div>
 </section>
 
@@ -21,7 +21,7 @@
 
 <section class="pair feature" id="features" aria-labelledby="live-title">
   <div class="tray">
-    <img class="screen" src="docs/images/minimal.png" width="652" height="384" alt="Minimal pinned view showing earnings and progress" loading="lazy">
+    <a class="preview" href="docs/images/minimal.png" aria-label="Enlarge minimal view screenshot"><img class="screen" data-light="docs/images/minimal-light.png" src="docs/images/minimal.png" width="652" height="384" alt="Minimal pinned view showing earnings and progress" loading="lazy"></a>
     <p>Minimal view · Open from the Windows tray</p>
   </div>
   <div>
@@ -35,7 +35,7 @@
   </div>
 </section>
 
-<section class="band">
+<section class="band" id="reports">
   <div class="pair feature">
     <div>
       <h2>Ready for invoicing.</h2>
@@ -47,7 +47,7 @@
       </ul>
       <a class="text-link" href="https://github.com/voltura/voltura-earner/releases/tag/v2.0.0">What’s new in 2.0 →</a>
     </div>
-    <a class="report" href="docs/images/work-log.png" aria-label="View full-size work log screenshot"><img class="screen" src="docs/images/work-log.png" width="1062" height="1146" alt="Work log with four tasks, durations, gross earnings and daily costs" loading="lazy"></a>
+    <a class="report" href="docs/images/work-log.png" aria-label="View full-size work log screenshot"><img class="screen" data-light="docs/images/work-log-light.png" src="docs/images/work-log.png" width="1062" height="1146" alt="Work log with four tasks, durations, gross earnings and daily costs" loading="lazy"></a>
   </div>
 </section>
 

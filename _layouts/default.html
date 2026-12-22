@@ -4,7 +4,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#041122">
-    <meta name="color-scheme" content="dark">
+    <meta name="color-scheme" content="dark light">
+    <script>
+      try {
+        if (localStorage.getItem('voltura-site-theme') === 'light') document.documentElement.dataset.theme = 'light';
+      } catch { /* The dark theme also works without storage. */ }
+    </script>
+    <script defer src="{{ '/assets/site.js' | relative_url }}"></script>
     <title>{{ page.title | default: site.title }}</title>
     <meta name="description" content="{{ page.description | default: site.description }}">
     <meta property="og:title" content="{{ page.title | default: site.title }}">
@@ -18,26 +24,41 @@
     <link rel="icon" href="{{ '/docs/images/voltura-earner-tray-icon.png' | relative_url }}" type="image/png">
     <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
   </head>
-  <body>
+  <body id="top">
     <a class="skip-link" href="#main-content">Skip to content</a>
     <header class="site-header">
+      <div class="header-inner">
       <a class="brand" href="{{ '/' | relative_url }}" aria-label="Voltura Earner home">
         <img src="{{ '/docs/images/voltura-earner-tray-icon.png' | relative_url }}" width="32" height="32" alt="">
         <span>Voltura Earner</span>
       </a>
-      <nav aria-label="Primary navigation">
+      <button type="button" class="menu" aria-label="Navigation menu" aria-controls="navigation" aria-expanded="false" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <nav id="navigation" aria-label="Primary navigation">
         <a href="#features">Features</a>
+        <a href="#reports">Reports</a>
         <a href="#tour">Tour</a>
         <a href="https://github.com/voltura/voltura-earner">GitHub</a>
-        <a class="button primary" href="#download">Download</a>
       </nav>
+      <button class="theme" type="button" role="switch" aria-label="Dark mode" aria-checked="true" hidden>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A9 9 0 0 1 9.8 3.5a9 9 0 1 0 10.7 10.7Z"/></svg>
+      </button>
+      <a class="button primary" href="#download">Download</a>
+      </div>
     </header>
     <main id="main-content">
       {{ content }}
     </main>
+    <dialog aria-label="Screenshot preview">
+      <form method="dialog"><button class="zoom" type="button" aria-pressed="false">Zoom in</button><button autofocus>Close ×</button></form>
+      <div class="viewer" tabindex="0"><img alt=""></div>
+    </dialog>
     <footer class="site-footer">
       <span>Voltura Earner</span>
       <span>Free and open source software for Windows. Made by <a href="https://voltura.se/" aria-label="Voltura AB home">Voltura AB</a>.</span>
+      <a href="#top">Back to top ↑</a>
     </footer>
   </body>
 </html>
