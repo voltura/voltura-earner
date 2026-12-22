@@ -84,6 +84,7 @@ public partial class TrayEarnerWindow : Window
         TrackingState.Text = session.Running
             ? "● " + Strings.Current["Tracking"]
             : Strings.Current["Paused"];
+        System.Windows.Automation.AutomationProperties.SetHelpText(TrackingToggle, $"{Strings.Current["Task"]}: {session.Settings.SelectedTask}");
         TrackingToggle.ToolTip = session.Running
             ? Strings.Current["PressToPause"]
             : Strings.Current["PressToStart"];

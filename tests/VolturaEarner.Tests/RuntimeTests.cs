@@ -18,6 +18,7 @@ public sealed class RuntimeTests(WpfTestFixture fixture) : IDisposable
 
         fixture.Run(() =>
         {
+            SetupTests.Configured(_root);
             runtime = new(new(_root, false, true), clock, (_, settings) => settings with { Tasks = [.. settings.Tasks, "Other"], SelectedTask = "Other" });
             operation = runtime.InitializeAsync();
         });
@@ -77,6 +78,7 @@ public sealed class RuntimeTests(WpfTestFixture fixture) : IDisposable
             VolturaEarner.Ui.ThemeManager.Apply(theme == "dark"
                 ? "light"
                 : "dark");
+            SetupTests.Configured(_root);
             runtime = new(new(_root, false, true));
             runtime.Window.IsVisibleChanged += (_, _) => becameVisible |= runtime.Window.IsVisible;
             operation = runtime.InitializeAsync();
@@ -122,6 +124,7 @@ public sealed class RuntimeTests(WpfTestFixture fixture) : IDisposable
 
         fixture.Run(() =>
         {
+            SetupTests.Configured(_root);
             runtime = new(new(_root, false, true), clock, (_, settings) =>
             {
                 Assert.Equal(running, runtime.Session.Running);
@@ -237,6 +240,7 @@ public sealed class RuntimeTests(WpfTestFixture fixture) : IDisposable
 
         fixture.Run(() =>
         {
+            SetupTests.Configured(_root);
             runtime = new(new(_root, false, true));
             initialize = runtime.InitializeAsync();
         });
@@ -314,7 +318,7 @@ public sealed class RuntimeTests(WpfTestFixture fixture) : IDisposable
     {
         using var settings = new JsonStore<AppSettings>(Path.Combine(_root, "settings.json"), s => s.Validate());
 
-        await settings.SaveAsync(new() { HourlyRate = 100, Overtime = OvertimePolicy.NotAllowed }, TestContext.Current.CancellationToken);
+        await settings.SaveAsync(new() { FirstRun = false, HourlyRate = 100, Overtime = OvertimePolicy.NotAllowed }, TestContext.Current.CancellationToken);
 
         var clock = new TestClock();
         AppRuntime runtime = null!;
@@ -322,6 +326,7 @@ public sealed class RuntimeTests(WpfTestFixture fixture) : IDisposable
 
         fixture.Run(() =>
         {
+            SetupTests.Configured(_root);
             runtime = new(new(_root, false, true), clock);
             operation = runtime.InitializeAsync();
         });

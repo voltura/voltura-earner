@@ -5,6 +5,7 @@
     <LangVersion>14.0</LangVersion>
     <AnalysisLevel>latest-recommended</AnalysisLevel>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <NuGetAuditMode>all</NuGetAuditMode>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <Company>Voltura AB</Company>
     <Authors>Voltura AB</Authors>

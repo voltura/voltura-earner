@@ -1,8 +1,15 @@
+using System.Text.Json.Serialization;
 using VolturaEarner.Ui;
 namespace VolturaEarner.Features.Tracking;
 
-public sealed record WorkEntry(Guid Id, DateOnly Date, string Task, string Currency, decimal HourlyRate, long RegularTicks, long OvertimeTicks, decimal Earned, decimal OvertimeEarned, decimal? OvertimeHourlyRate = null)
+public sealed record WorkEntry(Guid Id, DateOnly Date, string Task, string Currency, decimal HourlyRate, long RegularTicks, long OvertimeTicks, decimal Earned, decimal OvertimeEarned, decimal? OvertimeHourlyRate = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DateTimeOffset? StartUtc = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DateTimeOffset? EndUtc = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? ManualOverride = null)
 {
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool IsManual => ManualOverride ?? Math.Abs(Earned - (RegularTicks * HourlyRate + OvertimeTicks * EffectiveOvertimeRate) / TimeSpan.TicksPerHour) > 0.000000000001m;
+
     [System.Text.Json.Serialization.JsonIgnore]
     public decimal EffectiveOvertimeRate => OvertimeHourlyRate ?? HourlyRate;
     public long TotalTicks => checked(RegularTicks + OvertimeTicks);

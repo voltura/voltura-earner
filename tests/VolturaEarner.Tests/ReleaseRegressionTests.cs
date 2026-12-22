@@ -73,6 +73,7 @@ public sealed class ReleaseRegressionTests(WpfTestFixture fixture) : IDisposable
 
         fixture.Run(() =>
         {
+            SetupTests.Configured(_root);
             runtime = new(new(_root, false, true), clock, updates: update);
             runtime.Closed += () => closed = true;
             operation = runtime.InitializeAsync();
@@ -397,7 +398,7 @@ public sealed class ReleaseRegressionTests(WpfTestFixture fixture) : IDisposable
     {
         using var settings = new JsonStore<AppSettings>(Path.Combine(_root, "settings.json"), value => value.Validate());
 
-        await settings.SaveAsync(new() { Tasks = ["A", "B"], SelectedTask = "A", AutomaticUpdates = false, ConfirmExit = false }, TestContext.Current.CancellationToken);
+        await settings.SaveAsync(new() { FirstRun = false, Tasks = ["A", "B"], SelectedTask = "A", AutomaticUpdates = false, ConfirmExit = false }, TestContext.Current.CancellationToken);
 
         var handler = new WaitingUpdateHandler();
         var updates = new UpdateService(new(_root, false, true), handler, eligible: true);
@@ -456,7 +457,7 @@ public sealed class ReleaseRegressionTests(WpfTestFixture fixture) : IDisposable
     {
         using var settings = new JsonStore<AppSettings>(Path.Combine(_root, "settings.json"), value => value.Validate());
 
-        await settings.SaveAsync(new() { DailyHours = 1m / 60, Overtime = OvertimePolicy.NotAllowed }, TestContext.Current.CancellationToken);
+        await settings.SaveAsync(new() { FirstRun = false, DailyHours = 1m / 60, Overtime = OvertimePolicy.NotAllowed }, TestContext.Current.CancellationToken);
 
         var clock = new TestClock();
 

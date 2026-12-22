@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#101418">
+    <meta name="theme-color" content="#041122">
     <meta name="color-scheme" content="dark">
     <title>{{ page.title | default: site.title }}</title>
     <meta name="description" content="{{ page.description | default: site.description }}">
@@ -12,6 +12,8 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ site.url }}{{ site.baseurl }}/">
     <meta property="og:image" content="{{ site.url }}{{ site.baseurl }}/docs/images/voltura-earner.png">
+    <meta property="og:image:alt" content="Voltura Earner showing a sample workday and live earnings">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="canonical" href="{{ site.url }}{{ site.baseurl }}/">
     <link rel="icon" href="{{ '/docs/images/voltura-earner-tray-icon.png' | relative_url }}" type="image/png">
     <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
@@ -24,8 +26,10 @@
         <span>Voltura Earner</span>
       </a>
       <nav aria-label="Primary navigation">
-        <a href="#download">Download</a>
+        <a href="#features">Features</a>
+        <a href="#tour">Tour</a>
         <a href="https://github.com/voltura/voltura-earner">GitHub</a>
+        <a class="button primary" href="#download">Download</a>
       </nav>
     </header>
     <main id="main-content">

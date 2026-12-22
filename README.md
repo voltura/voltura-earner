@@ -1,109 +1,84 @@
-<section class="hero" aria-labelledby="hero-title">
-  <div class="hero-copy">
-    <div class="hero-identity">
-      <img src="docs/images/voltura-earner-channel-profile.jpg" width="80" height="80" alt="Voltura Earner blue dollar tile and clock artwork">
-      <p class="eyebrow">For Windows</p>
-    </div>
+<section class="hero pair" aria-labelledby="hero-title">
+  <div>
     <h1 id="hero-title">See your time.<br><span>Know what it earns.</span></h1>
-    <p class="hero-lede">Voltura Earner keeps your tasks, time, and earnings together in a small Windows companion. Track your regular day and keep going into overtime.</p>
-    <div class="hero-actions">
-      <a class="button button-primary" href="#download">Get Voltura Earner</a>
-      <a class="button button-secondary" href="https://github.com/voltura/voltura-earner">View on GitHub</a>
+    <p>Track hours, overtime and net earnings after daily costs. Voltura Earner keeps your work log on your Windows PC.</p>
+    <div class="actions">
+      <a class="button primary windows" href="#download">Download for Windows</a>
+      <a class="button secondary" href="https://youtu.be/h_hQxaHeKA0"><span aria-hidden="true">▶</span> Watch tour</a>
     </div>
-    <p class="hero-meta">Windows <span aria-hidden="true">·</span> Free and open source <span aria-hidden="true">·</span> No account</p>
   </div>
-  <div class="product-visual">
-    <div class="tray-callout">
-      <img src="docs/images/voltura-earner-tray-icon.png" width="64" height="64" alt="Earner dollar-sign icon">
-      <div><strong>Your working day, in view</strong><span>One click beside the clock opens your live earnings.</span></div>
+  <div class="dial">
+    <img class="screen" src="docs/images/voltura-earner.png" width="1062" height="1146" alt="Five hours and fifteen minutes worked, with 4,725 SEK after daily costs. Sample data.">
+  </div>
+</section>
+
+<ul class="proof" aria-label="What you get">
+  <li>Free and open source</li>
+  <li>Works offline</li>
+  <li>No account or analytics</li>
+  <li>21 languages</li>
+</ul>
+
+<section class="pair feature" id="features" aria-labelledby="live-title">
+  <div class="tray">
+    <img class="screen" src="docs/images/minimal.png" width="652" height="384" alt="Minimal pinned view showing earnings and progress" loading="lazy">
+    <p>Minimal view · Open from the Windows tray</p>
+  </div>
+  <div>
+    <h2 id="live-title">Your day, at a glance.</h2>
+    <p>Click the icon beside the clock to check your earnings. Pin the window beside your work or shrink it to a single number.</p>
+    <ol class="steps">
+      <li><strong>Set your rate</strong>Choose your currency, regular hours and daily cost. Give individual tasks their own rates when you need them.</li>
+      <li><strong>Start your timer</strong>Switch tasks from the tray, or set a keyboard shortcut to start and pause. Optional idle review lets you decide whether a break counts.</li>
+      <li><strong>See where you stand</strong>Check time to the daily limit, overtime pay and estimated net earnings. Hide live amounts when sharing your screen.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band">
+  <div class="pair feature">
+    <div>
+      <h2>Ready for invoicing.</h2>
+      <p>Choose last month or any date range. Filter by task and expand a day to see the sessions behind each total.</p>
+      <ul class="checks">
+        <li>Review up to 40 active tasks and keep older records.</li>
+        <li>Correct hours, recalculate pay or enter an agreed amount.</li>
+        <li>Export an Excel workbook with daily totals, sessions and a breakdown by task. Each currency stays separate.</li>
+      </ul>
+      <a class="text-link" href="https://github.com/voltura/voltura-earner/releases/tag/v2.0.0">What’s new in 2.0 →</a>
     </div>
-    <figure class="app-window">
-      <img src="docs/images/voltura-earner.png" width="708" height="764" alt="Voltura Earner showing net earnings, time worked, overtime, and task controls">
-      <figcaption>Your time and earnings, together in one clear view.</figcaption>
-    </figure>
+    <a class="report" href="docs/images/work-log.png" aria-label="View full-size work log screenshot"><img class="screen" src="docs/images/work-log.png" width="1062" height="1146" alt="Work log with four tasks, durations, gross earnings and daily costs" loading="lazy"></a>
   </div>
 </section>
 
-<section class="section video-intro" aria-labelledby="video-title">
-  <a class="video-artwork" href="https://youtu.be/h_hQxaHeKA0" aria-label="Watch the Voltura Earner introduction on YouTube">
-    <img src="docs/images/voltura-earner-channel-banner.jpg" width="1672" height="941" alt="Voltura Earner. See your time. Know what it earns." loading="lazy">
-  </a>
-  <div class="video-copy">
-    <p class="eyebrow">See it in action</p>
-    <h2 id="video-title">Meet your working-day companion.</h2>
-    <p>A quick look at tasks, live earnings, overtime, and reports, using sample work data.</p>
-    <a class="button button-primary" href="https://youtu.be/h_hQxaHeKA0">Watch the 70-second tour</a>
-    <p class="video-channel"><a href="https://www.youtube.com/@voltura-earner">More from Voltura Earner on YouTube</a></p>
+<section id="tour" class="pair tour">
+  <a href="https://youtu.be/h_hQxaHeKA0" aria-label="Play the introductory tour on YouTube"><img src="docs/images/voltura-earner-channel-banner.jpg" width="1672" height="941" loading="lazy" alt="Voltura Earner video introduction"></a>
+  <div><h2>See it in action.</h2><p>Follow a sample day from the first task to the final report in the original 70-second tour.</p>
+    <a class="text-link" href="https://youtu.be/h_hQxaHeKA0">Watch on YouTube ↗</a>
+    <a class="text-link" href="https://www.youtube.com/@voltura-earner">More videos ↗</a>
   </div>
 </section>
 
-<section class="section section-intro" aria-labelledby="why-title">
-  <div class="section-heading"><p class="eyebrow">A clearer working day</p><h2 id="why-title">Keep track as you work.</h2><p>Choose a task, start tracking, and let Earner handle the totals.</p></div>
-  <div class="feature-grid">
-    <article class="feature-card feature-card-primary"><span class="feature-number">01</span><h3>Live earnings</h3><p>See gross and net earnings with your hourly rate, currency, and fixed daily cost.</p></article>
-    <article class="feature-card"><span class="feature-number">02</span><h3>Overtime included</h3><p>Choose what happens at your daily limit: stop tracking, continue at your normal rate, or use a separate overtime rate.</p></article>
-    <article class="feature-card"><span class="feature-number">03</span><h3>A useful work log</h3><p>Track up to 40 tasks, correct individual entries, and export clear Excel reports.</p></article>
-  </div>
-</section>
-
-<section class="section calendar-preview" aria-labelledby="live-title">
-  <div class="calendar-copy">
-    <div class="section-heading"><p class="eyebrow">Beside the Windows clock</p><h2 id="live-title">Your earnings, one click away.</h2><p>Left-click the tray icon for a compact live view of your earnings, time, and current task.</p></div>
-    <p>Start or pause directly from the popup. It shares the same work session as the main window, so switching views keeps everything together.</p>
-    <p>Drag the header to move it beside your work. Pin it to keep it open above other windows. The pin is independent of the main window.</p>
-    <p>Click the icon again or press Escape to hide it. Clicking elsewhere hides it when it is unpinned. Reopening restores its position beside the tray.</p>
-  </div>
-  <figure class="app-window"><img src="docs/images/voltura-earner-live-dark.png" width="440" height="582" alt="Rounded dark live earnings window with pin, earnings, overtime, task selection, and start or pause controls" loading="lazy"><figcaption>A movable view that stays when you pin it.</figcaption></figure>
-</section>
-
-<section class="section capabilities" aria-labelledby="capabilities-title">
-  <div class="section-heading"><p class="eyebrow">More when you need it</p><h2 id="capabilities-title">Useful tools. Kept simple.</h2></div>
-  <div class="capability-grid">
-    <article class="capability-card"><span class="capability-kicker">Track</span><h3>Tasks and working time</h3><p>Switch tasks, pause for a break, and resume when you are ready. New app sessions start paused.</p></article>
-    <article class="capability-card"><span class="capability-kicker">Understand</span><h3>Gross, cost, and net</h3><p>Deduct your fixed daily cost once per day. Historical rates and currencies remain attached to their entries.</p></article>
-    <article class="capability-card"><span class="capability-kicker">Review</span><h3>Editable history</h3><p>See daily totals for each task. Add missing work, review individual entries, or remove a mistake. Editing pauses tracking.</p></article>
-    <article class="capability-card"><span class="capability-kicker">Export</span><h3>Excel reports</h3><p>Export today, this week, month, year, or all history. Reports include regular time, overtime, and separate currency totals.</p></article>
-    <article class="capability-card"><span class="capability-kicker">Personalize</span><h3>Your workflow</h3><p>Choose from 21 languages, light or dark appearance, storage folders, startup behavior, notifications, and automatic reports.</p></article>
-    <article class="capability-card"><span class="capability-kicker">Maintain</span><h3>Verified updates</h3><p>Installed copies can download verified updates. You choose when to save your work, install, and restart.</p></article>
-  </div>
-</section>
-
-<section class="section essentials" aria-labelledby="essentials-title">
-  <div class="section-heading"><p class="eyebrow">Small and practical</p><h2 id="essentials-title">Room for your actual work.</h2></div>
-  <div class="essentials-grid">
-    <div class="essential"><strong>Works offline</strong><span>Tracking and Excel exports need no connection.</span></div>
-    <div class="essential"><strong>Looks at home</strong><span>Light, dark, or system appearance with themed inputs and rounded tooltips.</span></div>
-    <div class="essential"><strong>Stays responsive</strong><span>Saving and report generation run away from the UI thread.</span></div>
-    <div class="essential"><strong>Keeps data local</strong><span>No account, cloud storage, or usage analytics.</span></div>
-  </div>
-</section>
-
-<section class="section download" id="download" aria-labelledby="download-title">
+<section class="download band" id="download" aria-labelledby="download-title">
   <div class="download-copy">
-    <p class="eyebrow">Get Voltura Earner</p>
-    <h2 id="download-title">Start with a clearer day.</h2>
-    <p>Download a Windows installer or the portable ZIP for 64-bit Windows.</p>
-    <a class="button button-primary" href="https://github.com/voltura/voltura-earner/releases/latest">Download for Windows</a>
-    <p>Both installers have a timestamped Voltura AB signature. The certificate is self-signed, so Microsoft Defender SmartScreen may show “Unknown publisher.” You can check the signer under Properties → Digital Signatures.</p>
+    <h2 id="download-title">Get Voltura Earner for Windows</h2>
+    <p>Version 2.0.0 · Windows x64 · Free under the MIT license</p>
+    <a class="button primary windows" href="https://github.com/voltura/voltura-earner/releases/download/v2.0.0/VolturaEarner-Setup-2.0.0-win-x64.exe">Download for Windows</a>
+    <a class="text-link" href="https://github.com/voltura/voltura-earner/releases/latest">All downloads ↗</a>
+    <p class="signing">Both installers have a timestamped Voltura AB signature. The certificate is self-signed, so Microsoft Defender SmartScreen may show “Unknown publisher.” Check the signer under Properties → Digital Signatures.</p>
   </div>
   <div class="package-list" aria-label="Package types">
-    <article class="package recommended"><div><span class="package-label">Recommended</span><h3>Standard installer</h3></div><p>A smaller download. Installs the Microsoft .NET 10 Desktop Runtime if needed.</p><code>Setup-…-win-x64.exe</code></article>
-    <article class="package"><div><h3>Offline installer</h3></div><p>Includes the runtime, without a separate runtime download.</p><code>Setup-…-win-x64-full.exe</code></article>
-    <article class="package"><div><h3>Portable ZIP</h3></div><p>Extract to a writable folder and run without installation.</p><code>…-win-x64.zip</code></article>
+    <article class="package recommended"><div><span class="package-label">Recommended</span><h3><a href="https://github.com/voltura/voltura-earner/releases/download/v2.0.0/VolturaEarner-Setup-2.0.0-win-x64.exe">Standard installer ↓</a></h3></div><p>A smaller download. Installs the Microsoft .NET 10 Desktop Runtime if needed.</p><code>Setup-…-win-x64.exe</code></article>
+    <article class="package"><div><h3><a href="https://github.com/voltura/voltura-earner/releases/download/v2.0.0/VolturaEarner-Setup-2.0.0-win-x64-full.exe">Offline installer ↓</a></h3></div><p>Includes the runtime, without a separate runtime download.</p><code>Setup-…-win-x64-full.exe</code></article>
+    <article class="package"><div><h3><a href="https://github.com/voltura/voltura-earner/releases/download/v2.0.0/VolturaEarner-2.0.0-win-x64.zip">Portable ZIP ↓</a></h3></div><p>Extract to a writable folder and run without installation.</p><code>…-win-x64.zip</code></article>
   </div>
 </section>
 
-<section class="section setup" aria-labelledby="setup-title">
-  <div class="section-heading"><p class="eyebrow">Getting started</p><h2 id="setup-title">Three simple steps.</h2></div>
-  <ol class="steps">
-    <li><span>1</span><div><strong>Set your working day</strong><p>Choose an hourly rate, daily cost, currency, and regular hours in Preferences.</p></div></li>
-    <li><span>2</span><div><strong>Choose a task and start</strong><p>Start tracking from Today or the live tray window. Pause when you stop working.</p></div></li>
-    <li><span>3</span><div><strong>Review and export</strong><p>Use Work log to review your entries and save an Excel report for the period you need.</p></div></li>
-  </ol>
-</section>
 
 <section class="section details" aria-label="More information">
   <details><summary>Overtime, sleep, and a new day</summary><div class="detail-body"><p>At your daily limit, Earner follows your overtime preference: stop, continue at the normal rate, or use a different overtime rate. Tracking pauses at midnight and when Windows goes to sleep. Open or restart the app when you are ready, then explicitly start tracking. Time spent paused is not counted.</p></div></details>
+  <details><summary>How do I keep my records when upgrading?</summary><div class="detail-body"><p>Version 2 reads your existing Voltura Earner settings and work history. Older sessions keep their original durations and rates. In Preferences, open Backup and recovery to make a local copy or archive older entries.</p></div></details>
+  <details><summary>Can I track time without showing money?</summary><div class="detail-body"><p>Use a zero rate for time alone. For screen sharing, use the eye button to hide amounts on the live dashboard and tray. Reports, summaries and preferences still show amounts.</p></div></details>
   <details><summary>Existing Earner users</summary><div class="detail-body"><p>Voltura Earner is a fresh WPF application with its own settings and work history. It does not import or modify the original Earner app's data.</p></div></details>
   <details><summary>Updates and privacy</summary><div class="detail-body"><p>Installed copies can check for signed updates and download them automatically; you choose when to install. Installing an update saves your work and closes Earner; reopen it if you cancel setup. Exit Earner before running a downloaded installer or uninstaller. Portable copies use manual downloads.</p><p>Your work stays on your computer. Update checks contact GitHub, and the standard installer may download the runtime from Microsoft. Read the <a href="https://github.com/voltura/voltura-earner/blob/main/PRIVACY.md">privacy policy</a>.</p></div></details>
   <details><summary>Help and project information</summary><div class="detail-body link-list">

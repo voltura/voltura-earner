@@ -10,6 +10,33 @@ public sealed class StorageReportTests : IDisposable
 {
     private readonly string _root = Path.Combine(Path.GetTempPath(), "VolturaEarner-tests", Guid.NewGuid().ToString("N"));
     [Fact]
+    public async Task ReportRejectsNonWorkbookAndRetainsOnlyFilteredTask()
+    {
+        var day = new DateOnly(2026, 1, 1);
+        var range = ReportRange.For(day, ReportPeriod.LastMonth, DayOfWeek.Monday) with { Task = "A" };
+
+        Assert.Equal(new DateOnly(2025, 12, 1), range.From);
+        Assert.Equal(day.AddDays(-1), range.Through);
+        Assert.Equal(new DateOnly(2026, 2, 28), range.Shift(2, ReportPeriod.Month).Through);
+
+        var entry = new WorkEntry(Guid.NewGuid(), range.From, "A", "USD", 1, TimeSpan.TicksPerHour, 0, 1, 0);
+        var data = new WorkData(1, [entry, entry with { Id = Guid.NewGuid(), Task = "B" }], [new(range.From, 8, 2, "USD")]);
+        var destination = Path.Combine(_root, "work.json");
+        var token = TestContext.Current.CancellationToken;
+
+        await Assert.ThrowsAsync<InvalidDataException>(() => ReportService.ExportAsync(data, day, ReportPeriod.All, CultureInfo.InvariantCulture, destination, token));
+        Assert.False(File.Exists(destination));
+
+        var path = Path.Combine(_root, "task.xlsx");
+
+        await ReportService.ExportAsync(data, day, ReportPeriod.Custom, CultureInfo.InvariantCulture, path, "en", true, range, token);
+        Assert.Equal(5, MiniExcel.GetSheetNames(path).Count);
+
+        var rows = MiniExcel.Query(path, useHeaderRow: true, sheetName: "Sessions").Cast<IDictionary<string, object>>();
+
+        Assert.Equal("A", Assert.Single(rows)["Task"]);
+    }
+    [Fact]
     public async Task InvalidAndCanceledWritesPreservePreviousStore()
     {
         using var store = new JsonStore<AppSettings>(Path.Combine(_root, "settings.json"), s => s.Validate());

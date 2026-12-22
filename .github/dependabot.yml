@@ -4,6 +4,7 @@ updates:
     directories:
       - "/apps/windows"
       - "/tests/VolturaEarner.Tests"
+      - "/tools/CodeStyle"
     schedule:
       interval: "weekly"
       day: "monday"

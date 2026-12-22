@@ -9,15 +9,17 @@ internal sealed class TaskManagerWindow : Window
 {
     private readonly AppSettings _settings;
     private readonly List<string> _tasks;
+    private readonly Dictionary<string, TaskRates> _rates;
     private string _activeTask;
     internal ListBox TasksList { get; } = new() { MinHeight = 150, MaxHeight = 260 };
     internal TextBox TaskName { get; } = new() { MaxLength = 120, MinHeight = 38 };
     private readonly TextBlock _error = new() { TextWrapping = TextWrapping.Wrap, Margin = new(0, 8, 0, 0) };
-    internal AppSettings Result => _settings with { Tasks = _tasks.ToArray(), SelectedTask = _activeTask };
+    internal AppSettings Result => _settings with { Tasks = _tasks.ToArray(), SelectedTask = _activeTask, TaskOverrides = new(_rates) };
 
     internal TaskManagerWindow(AppSettings settings)
     {
         _settings = settings;
+        _rates = new(settings.TaskOverrides);
         _tasks = settings.Tasks.ToList();
         _activeTask = settings.SelectedTask;
         Title = Strings.Current["ManageTasks"];
@@ -31,6 +33,7 @@ internal sealed class TaskManagerWindow : Window
 
         Content = new ScrollViewer { Focusable = false, Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
 
+        System.Windows.Automation.AutomationProperties.SetName(TasksList, Strings.Current["Task"]);
         TasksList.ItemsSource = _tasks;
         TasksList.SelectedItem = _activeTask;
         panel.Children.Add(TasksList);
@@ -43,11 +46,11 @@ internal sealed class TaskManagerWindow : Window
 
         panel.Children.Add(actions);
 
-        foreach (var key in new[] { "Add", "Remove", "UseTask", "Close" })
+        foreach (var key in new[] { "Add", "Remove", "TaskRates", "UseTask", "Close" })
         {
             var button = new Button { Content = Strings.Current[key], MinWidth = 118, Margin = new(0, 4, 6, 4), IsCancel = key == "Close" };
 
-            ButtonIcon.SetGlyph(button, key switch { "Add" => "\uE710", "Remove" => "\uE74D", "UseTask" => "\uE73E", _ => "\uE711" });
+            ButtonIcon.SetGlyph(button, key switch { "Add" => "\uE710", "Remove" => "\uE74D", "TaskRates" => "\uE70F", "UseTask" => "\uE73E", _ => "\uE711" });
             actions.Children.Add(button);
             button.Click += (_, _) =>
             {
@@ -58,6 +61,13 @@ internal sealed class TaskManagerWindow : Window
                         break;
                     case "Remove":
                         RemoveSelected();
+                        break;
+                    case "TaskRates":
+                        if (TasksList.SelectedItem is string selected)
+                        {
+                            EditorDialogs.EditRates(this, selected, _rates);
+                        }
+
                         break;
                     case "UseTask":
                         UseSelected();
@@ -109,6 +119,7 @@ internal sealed class TaskManagerWindow : Window
         }
 
         _tasks.Remove(selected);
+        _rates.Remove(selected);
 
         if (_activeTask == selected)
         {

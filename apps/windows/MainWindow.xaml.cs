@@ -19,6 +19,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         TooltipLifetime.Attach(this);
+        WatchPreferences();
         CurrencyInput.ItemsSource = CurrencyChoice.All;
         LiveView.ActionRequested += action => ActionRequested?.Invoke(action);
         VersionText.Text = "Voltura Earner " + typeof(MainWindow).Assembly.GetName().Version!.ToString(3);
@@ -34,7 +35,7 @@ public partial class MainWindow : Window
             ActionRequested?.Invoke("refresh-history");
         }
     }
-    private void PeriodChanged(object sender, SelectionChangedEventArgs e) => ActionRequested?.Invoke("refresh-history");
+
     private void AutomaticUpdatesChanged(object sender, RoutedEventArgs e)
     {
         if (!_populating)
@@ -84,6 +85,16 @@ public partial class MainWindow : Window
                     ? 2
                     : 0;
             ApplyTodayCheck.IsChecked = false;
+            WorkTools.Populate(settings);
+            MilestonesCheck.IsChecked = settings.ShowMilestones;
+            SetupTask.Visibility = settings.FirstRun && settings.Tasks.Length == 1 && settings.TaskOverrides.Count == 0
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+            FirstTask.Text = settings.SelectedTask;
+            SaveStart.Visibility = settings.FirstRun
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+            DirtyNote.Visibility = Visibility.Collapsed;
         }
         finally
         {
@@ -94,6 +105,7 @@ public partial class MainWindow : Window
     }
     internal void ApplySettings(AppSettings settings)
     {
+        _committed = settings;
         _populating = true;
 
         try
@@ -110,7 +122,7 @@ public partial class MainWindow : Window
     }
     internal AppSettings ReadSettings(AppSettings previous)
     {
-        if (!decimal.TryParse(RateInput.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out var rate) || !decimal.TryParse(CostInput.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out var cost) || !decimal.TryParse(HoursInput.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out var hours))
+        if (!decimal.TryParse(RateInput.Text, NumberStyles.Number & ~NumberStyles.AllowThousands, CultureInfo.CurrentCulture, out var rate) || !decimal.TryParse(CostInput.Text, NumberStyles.Number & ~NumberStyles.AllowThousands, CultureInfo.CurrentCulture, out var cost) || !decimal.TryParse(HoursInput.Text, NumberStyles.Number & ~NumberStyles.AllowThousands, CultureInfo.CurrentCulture, out var hours))
         {
             throw new InvalidDataException(Strings.Current["CheckTheRateDailyCostAndHours"]);
         }
@@ -130,6 +142,7 @@ public partial class MainWindow : Window
             AlwaysOnTop = TopmostCheck.IsChecked == true,
             MinimizeToTray = TrayCheck.IsChecked == true,
             StartWithWindows = StartupCheck.IsChecked == true,
+            ShowMilestones = MilestonesCheck.IsChecked == true,
             ShowProgress = ProgressCheck.IsChecked == true,
             ShowTooltips = TooltipsCheck.IsChecked == true,
             PlaySounds = SoundsCheck.IsChecked == true,
@@ -144,13 +157,21 @@ public partial class MainWindow : Window
             FirstRun = false,
         };
 
+        if (previous.FirstRun && previous.Tasks.Length == 1 && previous.TaskOverrides.Count == 0 && SetupTask.Visibility == Visibility.Visible && FirstTask.Text.Trim() != previous.SelectedTask)
+        {
+            var task = FirstTask.Text.Trim();
+
+            settings = settings with { Tasks = [task], SelectedTask = task };
+        }
+
+        settings = WorkTools.Read(settings);
         settings.Validate();
 
         return settings;
     }
     private decimal ParseOvertimeRate()
     {
-        if (!decimal.TryParse(OvertimeRateInput.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out var rate))
+        if (!decimal.TryParse(OvertimeRateInput.Text, NumberStyles.Number & ~NumberStyles.AllowThousands, CultureInfo.CurrentCulture, out var rate))
         {
             throw new InvalidDataException(Strings.Current["EnterAValidOvertimeHourlyRate"]);
         }

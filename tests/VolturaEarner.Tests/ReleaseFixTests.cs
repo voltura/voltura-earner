@@ -376,7 +376,7 @@ public sealed class ReleaseFixTests(WpfTestFixture fixture) : IDisposable
     {
         using var store = new JsonStore<AppSettings>(Path.Combine(_root, "settings.json"), value => value.Validate());
 
-        await store.SaveAsync((settings ?? new()) with { Tasks = ["A", "B"], SelectedTask = "A", ConfirmExit = false }, TestContext.Current.CancellationToken);
+        await store.SaveAsync((settings ?? new()) with { FirstRun = false, Tasks = ["A", "B"], SelectedTask = "A", ConfirmExit = false }, TestContext.Current.CancellationToken);
 
         AppRuntime runtime = null!;
 

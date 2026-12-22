@@ -259,7 +259,7 @@ public sealed class FinalReviewFixTests(WpfTestFixture fixture) : IDisposable
         var directory = Path.Combine(_root, name);
         using var store = new JsonStore<AppSettings>(Path.Combine(directory, "settings.json"), value => value.Validate());
 
-        await store.SaveAsync((settings ?? new()) with { Tasks = ["A", "B"], SelectedTask = "A", ConfirmExit = false }, TestContext.Current.CancellationToken);
+        await store.SaveAsync((settings ?? new()) with { FirstRun = false, Tasks = ["A", "B"], SelectedTask = "A", ConfirmExit = false }, TestContext.Current.CancellationToken);
 
         AppRuntime runtime = null!;
 

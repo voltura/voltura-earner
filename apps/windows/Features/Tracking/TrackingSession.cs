@@ -3,7 +3,7 @@ using VolturaEarner.Features.Settings;
 
 namespace VolturaEarner.Features.Tracking;
 
-public sealed class TrackingSession
+public sealed partial class TrackingSession
 {
     private readonly TimeProvider _clock;
     private readonly object _sync = new();
@@ -18,6 +18,23 @@ public sealed class TrackingSession
     private Guid? _active;
     private long _stamp;
     private DateTimeOffset _wall;
+    internal Guid? ActiveId => _active;
+
+    internal WorkData? ActiveCheckpoint()
+    {
+        lock (_sync)
+        {
+            if (_active is not { } id)
+            {
+                return null;
+            }
+
+            var entry = _entries[id];
+
+            return new(1, [entry], [_days[entry.Date]]);
+        }
+    }
+
     public bool Running => _active.HasValue;
     public bool ForceOvertime { get; private set; }
     public long Revision { get; private set; }
@@ -92,7 +109,9 @@ public sealed class TrackingSession
                 throw new InvalidOperationException(Strings.Current["DailyLimitReachedEnableOvertimeOrIncreaseTodaySHours"]);
             }
 
-            var entry = new WorkEntry(Guid.NewGuid(), Today, task, _settings.Currency, _settings.HourlyRate, 0, 0, 0, 0, _settings.OvertimeRate);
+            var rates = _settings.RatesFor(task);
+            var started = _clock.GetUtcNow();
+            var entry = new WorkEntry(Guid.NewGuid(), day.Date, task, rates.Currency, rates.HourlyRate, 0, 0, 0, 0, rates.OvertimeRate, started, started, false);
 
             _entries.Add(entry.Id, entry);
             _gross.TryAdd(entry.Currency, 0);
@@ -128,7 +147,8 @@ public sealed class TrackingSession
 
             var now = _clock.GetLocalNow();
             var stamp = _clock.GetTimestamp();
-            var elapsed = Math.Max(0, _clock.GetElapsedTime(_stamp, stamp).Ticks);
+            var measured = Math.Max(0, _clock.GetElapsedTime(_stamp, stamp).Ticks);
+            var elapsed = measured;
             var entry = _entries[id];
             var changedDay = DateOnly.FromDateTime(now.DateTime) != entry.Date;
 
@@ -164,6 +184,9 @@ public sealed class TrackingSession
             var overtime = elapsed - regular;
             var updated = entry with
             {
+                EndUtc = elapsed < measured
+                    ? _wall.ToUniversalTime().AddTicks(elapsed)
+                    : now.ToUniversalTime(),
                 RegularTicks = entry.RegularTicks + regular,
                 OvertimeTicks = entry.OvertimeTicks + overtime,
                 Earned = ((entry.RegularTicks + regular) * entry.HourlyRate + (entry.OvertimeTicks + overtime) * entry.EffectiveOvertimeRate) / TimeSpan.TicksPerHour,
@@ -250,6 +273,14 @@ public sealed class TrackingSession
         {
             Settle();
 
+            if (preserveRunning && _active is { } active && _entries[active].Task == settings.SelectedTask &&
+                _settings.RatesFor(settings.SelectedTask) == settings.RatesFor(settings.SelectedTask) && _settings.Overtime == settings.Overtime)
+            {
+                _settings = settings;
+
+                return;
+            }
+
             var resume = preserveRunning && Running;
 
             Pause();
@@ -257,7 +288,7 @@ public sealed class TrackingSession
 
             if (resume)
             {
-                Start(settings.SelectedTask);
+                Start(settings.SelectedTask, ForceOvertime && settings.Overtime != OvertimePolicy.NotAllowed);
             }
         }
     }
@@ -314,7 +345,7 @@ public sealed class TrackingSession
             var net = new Dictionary<string, decimal>(gross, StringComparer.Ordinal);
             var day = _days.GetValueOrDefault(Today);
 
-            if (day is not null)
+            if (day is { Cost: > 0 })
             {
                 net[day.Currency] = net.GetValueOrDefault(day.Currency) - day.Cost;
             }

@@ -3,7 +3,10 @@ namespace VolturaEarner.Features.Settings;
 
 public enum OvertimePolicy { SameRate, CustomRate, NotAllowed }
 
-public sealed record AppSettings
+public sealed record TaskRates(decimal? HourlyRate = null, string? Currency = null, decimal? OvertimeRate = null);
+public readonly record struct EffectiveRates(decimal HourlyRate, string Currency, decimal OvertimeRate);
+
+public sealed partial record AppSettings
 {
     public string Language { get; init; } = "system";
     public string MinimalViewSize { get; init; } = "standard";
@@ -36,11 +39,30 @@ public sealed record AppSettings
     public string ExportDirectory { get; init; } = "";
     public string WorkDirectory { get; init; } = "";
 
+    public Dictionary<string, TaskRates> TaskOverrides { get; init; } = new();
+
+    public EffectiveRates RatesFor(string task)
+    {
+        var specific = TaskOverrides.GetValueOrDefault(task);
+        var regular = specific?.HourlyRate ?? HourlyRate;
+        var extra = Overtime == OvertimePolicy.CustomRate
+            ? CustomOvertimeRate
+            : regular;
+
+        return new(regular, specific?.Currency ?? Currency, specific?.OvertimeRate ?? extra);
+    }
+
     public void Validate()
     {
         if (!VolturaEarner.Features.Localization.LanguageCatalog.IsSupported(Language))
         {
             throw new InvalidDataException(Strings.Current["UnknownLanguage"]);
+        }
+
+        if (TimerShortcut is null || TimerShortcut != "" && !WorkToolsOptions.IsShortcut(TimerShortcut) ||
+            IdleReviewMinutes is not (0 or 1 or 5 or 10 or 15 or 20 or 30 or 45 or 60))
+        {
+            throw new InvalidDataException(Strings.Current["Preferences"]);
         }
 
         if (!Enum.IsDefined(Overtime) || CustomOvertimeRate < 0 || CustomOvertimeRate > 1000000000m)
@@ -61,6 +83,14 @@ public sealed record AppSettings
         if (Theme is not ("system" or "light" or "dark"))
         {
             throw new InvalidDataException(Strings.Current["UnknownTheme"]);
+        }
+
+        if (TaskOverrides is null || TaskOverrides.Count > Tasks.Length || TaskOverrides.Any(pair =>
+            !Tasks.Contains(pair.Key, StringComparer.Ordinal) || pair.Value is null ||
+            pair.Value.HourlyRate is < 0 or > 1000000000m || pair.Value.OvertimeRate is < 0 or > 1000000000m ||
+            pair.Value.Currency is { } currency && (currency.Length > 3 || currency.Any(char.IsControl))))
+        {
+            throw new InvalidDataException(Strings.Current["InvalidTaskRates"]);
         }
 
         foreach (var path in new[] { ExportDirectory, WorkDirectory })

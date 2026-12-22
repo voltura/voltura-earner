@@ -362,6 +362,7 @@ public sealed class TrayEarnerTests(WpfTestFixture fixture)
 
         fixture.Run(() =>
         {
+            SetupTests.Configured(root);
             runtime = new(new(root, false, true));
             runtime.Window.Opacity = 0;
             runtime.Window.ShowActivated = false;

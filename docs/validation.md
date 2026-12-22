@@ -41,3 +41,17 @@ Initialize a key only when establishing or intentionally rotating release trust.
 Run `scripts/release.ps1` locally; omitting `-PrepareOnly` publishes the release after validation. Review source changes and release notes first. Do not use `-NoTests` for a release without a separately verified test run of the same source.
 
 Release packaging requires `VOLTURA_AIR_INSTALLER_SIGNING_CONFIG`, the same JSON configuration used by Voltura Air. It selects the certificate in `Cert:\CurrentUser\My` and an RFC 3161 timestamp service. Both NSIS installers are signed and verified before the update manifest hashes them. The self-signed certificate does not establish public trust or SmartScreen reputation. Direct packaging without the configuration remains unsigned for local testing.
+
+## Version 2 acceptance
+
+Use an isolated empty folder for first launch. Enter 75 and try starting from the header before saving. Confirm no entry is created. Save and start, change theme, and verify a single session continues. Inspect Work log at minimum height with at least four distinct tasks. Compare gross, daily costs and net against the workbook, then repeat with a task filter. Check the original Work log worksheet and the four additional worksheets.
+
+Run the repeatable 1,000 / 10,000 / 50,000 entry measurement after the Release build with:
+
+```powershell
+./tests/VolturaEarner.Tests/bin/Release/net10.0-windows/VolturaEarner.Tests.exe -class VolturaEarner.Tests.HistoryRecoveryTests -showLiveOutput
+```
+
+The benchmark verifies that checkpoints do not replace the completed history and logs the journal size, checkpoint latency, load time and managed allocation sample. Compare runs on the same hardware. The test process memory sample is not a desktop working-set measurement.
+
+Isolated mode deliberately suppresses tray registration, real input monitoring, shortcut registration, automatic installation and interactive startup recovery. Exercise those separately in a disposable Windows session. Never use an existing work folder for failure injection.

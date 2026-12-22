@@ -135,6 +135,7 @@ public sealed class UiFeedbackTests(WpfTestFixture fixture)
 
         fixture.Run(() =>
         {
+            SetupTests.Configured(root);
             runtime = new(new(root, false, true));
             operation = runtime.InitializeAsync();
         });

@@ -40,6 +40,7 @@
       <Border DockPanel.Dock="Bottom" Background="{DynamicResource SurfaceBrush}" CornerRadius="8" Padding="12" Margin="0,16,0,0">
         <DockPanel>
           <Button x:Name="CancelOperation" DockPanel.Dock="Right" Content="{ui:Loc CancelExport}" MinWidth="155" Width="Auto" Height="36" Tag="cancel-export" ui:ButtonIcon.Glyph="" Click="ActionClick" Visibility="Collapsed"/>
+          <Button x:Name="RetrySave" DockPanel.Dock="Right" Content="{ui:Loc RetrySave}" Tag="retry-save" Click="ActionClick" Visibility="Collapsed"/>
           <TextBlock x:Name="StatusText" Text="{ui:Loc LoadingMore}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
         </DockPanel>
       </Border>
@@ -94,45 +95,70 @@
           </ControlTemplate>
         </TabControl.Template>
         <TabItem Header="{ui:Loc Today}">
-          <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto">
+          <ScrollViewer SizeChanged="TodaySizeChanged" Focusable="False" VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="0,20,0,0">
               <ui:LiveEarningsView x:Name="LiveView"/>
               <WrapPanel>
                 <Button Content="{ui:Loc ExportToday}" MinWidth="210" Width="Auto" Tag="export-today" ui:ButtonIcon.Glyph="" Click="ActionClick" Margin="0,0,10,8"/>
+                <Button Content="{ui:Loc DayReview}" MinWidth="140" Tag="day-review" Click="ActionClick" Margin="0,0,10,8"/>
                 <Button Content="{ui:Loc ResetTodayMore}" MinWidth="150" Width="Auto" Tag="reset" ui:ButtonIcon.Glyph="" Click="ActionClick" Margin="0,0,0,8"/>
               </WrapPanel>
             </StackPanel>
           </ScrollViewer>
         </TabItem>
         <TabItem Header="{ui:Loc WorkLog}">
-          <Grid Margin="0,20,0,0">
+          <Grid Margin="0,8,0,0">
             <Grid.RowDefinitions>
               <RowDefinition Height="Auto"/>
               <RowDefinition/>
               <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <WrapPanel Margin="0,0,0,14">
-              <ComboBox x:Name="PeriodChoice" MinWidth="130" Width="Auto" MinHeight="36" SelectedIndex="0" SelectionChanged="PeriodChanged" AutomationProperties.Name="{ui:Loc ReportPeriod}">
+            <StackPanel Margin="0,0,0,5"><DockPanel><StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Width="36" Height="36" MinWidth="0" Padding="0" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Margin="3,0,0,0" AutomationProperties.Name="{ui:Loc PreviousPeriod}" ToolTip="{ui:Loc PreviousPeriod}" Content="&#xE76B;" Click="PreviousReport"/>
+                <Button Width="36" Height="36" MinWidth="0" Padding="0" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Margin="3,0,0,0" AutomationProperties.Name="{ui:Loc NextPeriod}" ToolTip="{ui:Loc NextPeriod}" Content="&#xE76C;" Click="NextReport"/>
+                <Button Width="36" Height="36" MinWidth="0" Padding="0" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Margin="3,0,0,0" AutomationProperties.Name="{ui:Loc ReportFilters}" ToolTip="{ui:Loc ReportFilters}" Content="&#xE71C;" Click="FilterReport"/>
+                <Button Width="36" Height="36" MinWidth="0" Padding="0" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Margin="3,0,0,0" AutomationProperties.Name="{ui:Loc Refresh}" ToolTip="{ui:Loc Refresh}" Content="&#xE72C;" Click="ActionClick" Tag="refresh-history"/>
+                <Button Width="36" Height="36" MinWidth="0" Padding="0" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Margin="3,0,0,0" AutomationProperties.Name="{ui:Loc ExportExcelMore}" ToolTip="{ui:Loc ExportExcelMore}" Content="&#xEDE1;" Click="ActionClick" Tag="export"/>
+                <Button Width="36" Height="36" MinWidth="0" Padding="0" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Margin="3,0,0,0" AutomationProperties.Name="{ui:Loc AddEntryMore}" ToolTip="{ui:Loc AddEntryMore}" Content="&#xE710;" Click="ActionClick" Tag="add-record"/>
+                <Button Width="36" Height="36" MinWidth="0" Padding="0" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Margin="3,0,0,0" AutomationProperties.Name="{ui:Loc EditMore}" ToolTip="{ui:Loc EditMore}" Content="&#xE70F;" Click="ActionClick" Tag="edit-record" x:Name="EditHistory" IsEnabled="False"/>
+                <Button Width="36" Height="36" MinWidth="0" Padding="0" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Margin="3,0,0,0" AutomationProperties.Name="{ui:Loc DeleteMore}" ToolTip="{ui:Loc DeleteMore}" Content="&#xE74D;" Click="ActionClick" Tag="delete-record" x:Name="DeleteHistory" IsEnabled="False"/>
+                <Button Width="36" Height="36" MinWidth="0" Padding="0" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Margin="3,0,0,0" AutomationProperties.Name="{ui:Loc MoreActions}" ToolTip="{ui:Loc MoreActions}" Content="&#xE712;" Click="MoreHistory"/>
+              </StackPanel>
+              <ComboBox x:Name="PeriodChoice" MinWidth="0" Width="Auto" MinHeight="36" SelectedIndex="0" SelectionChanged="PeriodChanged" AutomationProperties.Name="{ui:Loc ReportPeriod}">
                 <ComboBoxItem Content="{ui:Loc Today}"/>
                 <ComboBoxItem Content="{ui:Loc ThisWeek}"/>
                 <ComboBoxItem Content="{ui:Loc ThisMonth}"/>
                 <ComboBoxItem Content="{ui:Loc ThisYear}"/>
                 <ComboBoxItem Content="{ui:Loc AllHistory}"/>
+                <ComboBoxItem Content="{ui:Loc Yesterday}"/>
+                <ComboBoxItem Content="{ui:Loc LastWeek}"/>
+                <ComboBoxItem Content="{ui:Loc LastMonth}"/>
+                <ComboBoxItem Content="{ui:Loc LastYear}"/>
+                <ComboBoxItem Content="{ui:Loc CustomRange}"/>
               </ComboBox>
-              <Button Content="{ui:Loc Refresh}" MinWidth="100" Width="Auto" Tag="refresh-history" ui:ButtonIcon.Glyph="" Click="ActionClick" Margin="8,0"/>
-              <Button Content="{ui:Loc ExportExcelMore}" MinWidth="150" Width="Auto" Tag="export" ui:ButtonIcon.Glyph="" Click="ActionClick" Margin="0,0,0,8"/>
-            </WrapPanel>
-            <DataGrid x:Name="WorkGrid" Grid.Row="1" Style="{StaticResource ThemedWorkGrid}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" RowHeaderWidth="0" SelectionMode="Single" CanUserAddRows="False" CanUserReorderColumns="False" EnableRowVirtualization="True" EnableColumnVirtualization="True" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True" AutomationProperties.Name="{ui:Loc WorkRecords}">
+            </DockPanel>
+            <DockPanel Margin="0,3,0,0">
+              <TextBlock DockPanel.Dock="Right" x:Name="AsOfLabel" Style="{StaticResource Caption}"/>
+              <TextBlock x:Name="RangeLabel" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}" Style="{StaticResource Caption}"/>
+            </DockPanel>
+            </StackPanel>
+            <DataGrid x:Name="WorkGrid" Grid.Row="1" SelectionChanged="HistorySelection" RowDetailsVisibilityMode="VisibleWhenSelected" Style="{StaticResource ThemedWorkGrid}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" RowHeaderWidth="0" SelectionMode="Single" CanUserAddRows="False" CanUserReorderColumns="False" EnableRowVirtualization="True" EnableColumnVirtualization="True" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True" AutomationProperties.Name="{ui:Loc WorkRecords}">
+              <DataGrid.RowDetailsTemplate>
+                <DataTemplate>
+                  <StackPanel Width="{Binding ActualWidth,RelativeSource={RelativeSource AncestorType=DataGrid}}" Margin="0,0,-28,0"><TextBlock Text="{Binding SessionSummary}" Margin="6,0" Style="{StaticResource Caption}"/>
+                  <ListBox Margin="0,0,28,0" MaxHeight="64" ItemsSource="{Binding Details}" Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource TextBrush}" BorderThickness="0" AutomationProperties.Name="{ui:Loc Sessions}" ScrollViewer.HorizontalScrollBarVisibility="Auto" VirtualizingPanel.IsVirtualizing="True"/></StackPanel>
+                </DataTemplate>
+              </DataGrid.RowDetailsTemplate>
               <DataGrid.Columns>
                 <DataGridTextColumn HeaderStyle="{StaticResource WorkColumnHeaderStyle}" ElementStyle="{StaticResource WorkCellText}" HeaderTemplate="{StaticResource WorkColumnHeader}" Header="{ui:Loc Date}" Binding="{Binding Date}" Width="Auto" MinWidth="88" MaxWidth="110"/>
-                <DataGridTextColumn HeaderStyle="{StaticResource WorkColumnHeaderStyle}" ElementStyle="{StaticResource WorkCellText}" HeaderTemplate="{StaticResource WorkColumnHeader}" Header="{ui:Loc Task}" Binding="{Binding Task}" Width="2*" MinWidth="60"/>
+                <DataGridTextColumn HeaderStyle="{StaticResource WorkColumnHeaderStyle}" ElementStyle="{StaticResource WorkCellText}" HeaderTemplate="{StaticResource WorkColumnHeader}" Header="{ui:Loc Task}" Binding="{Binding TaskLabel}" SortMemberPath="Task" Width="2*" MinWidth="60"/>
                 <DataGridTextColumn HeaderStyle="{StaticResource WorkColumnHeaderStyle}" ElementStyle="{StaticResource WorkCellText}" HeaderTemplate="{StaticResource WorkColumnHeader}" Header="{ui:Loc Time}" Binding="{Binding Duration}" Width="Auto" MinWidth="70" MaxWidth="130"/>
                 <DataGridTextColumn HeaderStyle="{StaticResource WorkColumnHeaderStyle}" ElementStyle="{StaticResource WorkCellText}" HeaderTemplate="{StaticResource WorkColumnHeader}" Header="{ui:Loc Overtime}" Binding="{Binding Overtime}" Width="Auto" MinWidth="70" MaxWidth="130"/>
-                <DataGridTextColumn HeaderStyle="{StaticResource WorkColumnHeaderStyle}" ElementStyle="{StaticResource WorkCellText}" HeaderTemplate="{StaticResource WorkColumnHeader}" Header="{ui:Loc Earned}" Binding="{Binding Amount}" CanUserSort="False" Width="1.2*" MinWidth="80"/>
+                <DataGridTextColumn HeaderStyle="{StaticResource WorkColumnHeaderStyle}" ElementStyle="{StaticResource WorkCellText}" HeaderTemplate="{StaticResource WorkColumnHeader}" Header="{ui:Loc Gross}" Binding="{Binding Amount}" CanUserSort="False" Width="1.2*" MinWidth="80"/>
               </DataGrid.Columns>
             </DataGrid>
             <StackPanel Grid.Row="2" Margin="0,4,0,0">
-              <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="8" Padding="1,10">
+              <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="8" Padding="1,4">
                 <Grid x:Name="WorkTotals" UseLayoutRounding="False" TextBlock.FontWeight="SemiBold" TextBlock.Foreground="{DynamicResource TextBrush}">
                   <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="{Binding Columns[0].ActualWidth, ElementName=WorkGrid}"/>
@@ -144,15 +170,13 @@
                   <TextBlock Grid.ColumnSpan="2" Text="{ui:Loc Total}" Margin="8,0" TextWrapping="Wrap"/>
                   <TextBlock x:Name="TotalTime" Grid.Column="2" Text="{Binding Duration}" Margin="8,0"/>
                   <TextBlock x:Name="TotalOvertime" Grid.Column="3" Text="{Binding Overtime}" Margin="8,0"/>
-                  <TextBlock x:Name="TotalEarned" Grid.Column="4" Text="{Binding Amount}" Margin="8,0" TextWrapping="Wrap"/>
+                  <TextBlock x:Name="TotalEarned" MaxHeight="24" Grid.Column="4" Text="{Binding Amount}" Margin="8,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding Amount}"/>
                 </Grid>
               </Border>
-              <WrapPanel Margin="0,10,0,0">
-                <Button Content="{ui:Loc AddEntryMore}" MinWidth="150" Width="Auto" Tag="add-record" ui:ButtonIcon.Glyph="" Click="ActionClick" Margin="0,0,8,8"/>
-                <Button Content="{ui:Loc EditMore}" MinWidth="110" Width="Auto" Tag="edit-record" ui:ButtonIcon.Glyph="" Click="ActionClick" Margin="0,0,8,8"/>
-                <Button Content="{ui:Loc DeleteMore}" MinWidth="120" Width="Auto" Tag="delete-record" ui:ButtonIcon.Glyph="" Click="ActionClick" Margin="0,0,8,8"/>
-                <Button Content="{ui:Loc EraseAllHistoryMore}" MinWidth="170" Width="Auto" Tag="erase" ui:ButtonIcon.Glyph="" Click="ActionClick" Margin="0,0,0,8"/>
-              </WrapPanel>
+              <DockPanel Margin="0,3,0,0">
+                <Button x:Name="UndoHistory" DockPanel.Dock="Right" MinWidth="0" Padding="6,0" Height="26" MinHeight="0" Content="{ui:Loc UndoDelete}" Tag="undo-delete" Click="ActionClick" Visibility="Collapsed"/>
+                <TextBlock x:Name="NetLabel" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}" Style="{StaticResource Caption}"/>
+              </DockPanel>
             </StackPanel>
           </Grid>
         </TabItem>
@@ -162,17 +186,40 @@
               <RowDefinition Height="*"/>
               <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto">
-              <StackPanel>
+            <ScrollViewer x:Name="PreferenceScroll" Focusable="False" VerticalScrollBarVisibility="Auto">
+              <StackPanel x:Name="PreferenceFields">
                 <Border Style="{StaticResource Card}">
                   <StackPanel>
                     <TextBlock Text="{ui:Loc Earnings}" Style="{StaticResource SectionTitle}"/>
-                    <TextBlock Text="{ui:Loc HourlyRate}" Margin="0,14,0,0"/>
+                    <Grid Margin="0,10,0,0">
+                      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                      <StackPanel Margin="0,0,8,0">
+                    <TextBlock Text="{ui:Loc HourlyRate}"/>
                     <TextBox x:Name="RateInput" AutomationProperties.Name="{ui:Loc HourlyRate}" MaxLength="24"/>
-                    <TextBlock Text="{ui:Loc FixedDailyCost}"/>
-                    <TextBox x:Name="CostInput" AutomationProperties.Name="{ui:Loc FixedDailyCost}" MaxLength="24"/>
                     <TextBlock Text="{ui:Loc RegularHoursPerDay}"/>
                     <TextBox x:Name="HoursInput" AutomationProperties.Name="{ui:Loc DailyWorkingHours}" MaxLength="10"/>
+                      </StackPanel>
+                      <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                    <TextBlock Text="{ui:Loc CurrencyLabel}"/>
+                    <ComboBox x:Name="CurrencyInput" Style="{StaticResource CurrencyComboBox}" TextSearch.TextPath="Code" Margin="0,4,0,12" MinHeight="49" AutomationProperties.Name="{ui:Loc CurrencyLabel}" ToolTip="{ui:Loc ChooseACurrencyOrEnterUpTo3Characters}">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                          <TextBlock Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ComboBoxItem}}">
+                            <Run Text="{Binding Code}" FontWeight="SemiBold"/>
+                            <Run Text=" | "/>
+                            <Run Text="{Binding Name}"/>
+                          </TextBlock>
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <TextBlock Text="{ui:Loc FixedDailyCost}"/>
+                    <TextBox x:Name="CostInput" AutomationProperties.Name="{ui:Loc FixedDailyCost}" MaxLength="24"/>
+                      </StackPanel>
+                    </Grid>
+                    <StackPanel x:Name="SetupTask">
+                      <TextBlock Text="{ui:Loc TaskName}"/>
+                      <TextBox x:Name="FirstTask" MaxLength="120" AutomationProperties.Name="{ui:Loc TaskName}"/>
+                    </StackPanel>
                     <TextBlock Text="{ui:Loc Overtime}"/>
                     <ComboBox x:Name="OvertimeChoice" SelectedIndex="0" MinHeight="38" Margin="0,4,0,12" AutomationProperties.Name="{ui:Loc OvertimePolicy}">
                       <ComboBoxItem Content="{ui:Loc NormalRate}"/>
@@ -205,19 +252,7 @@
                         </TextBox.Style>
                       </TextBox>
                     </StackPanel>
-                    <TextBlock Text="{ui:Loc CurrencyLabel}"/>
-                    <ComboBox x:Name="CurrencyInput" Style="{StaticResource CurrencyComboBox}" TextSearch.TextPath="Code" Margin="0,4,0,12" AutomationProperties.Name="{ui:Loc CurrencyLabel}" ToolTip="{ui:Loc ChooseACurrencyOrEnterUpTo3Characters}">
-                      <ComboBox.ItemTemplate>
-                        <DataTemplate>
-                          <TextBlock Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ComboBoxItem}}">
-                            <Run Text="{Binding Code}" FontWeight="SemiBold"/>
-                            <Run Text=" | "/>
-                            <Run Text="{Binding Name}"/>
-                          </TextBlock>
-                        </DataTemplate>
-                      </ComboBox.ItemTemplate>
-                    </ComboBox>
-                    <TextBlock Text="{ui:Loc RatesApplyWhenTrackingRestarts}" Style="{StaticResource Caption}"/>
+                    <TextBlock Text="{ui:Loc PauseNotice}" Style="{StaticResource Caption}"/>
                     <CheckBox x:Name="ApplyTodayCheck" Content="{ui:Loc ApplyDailyHoursAndCostToToday}"/>
                   </StackPanel>
                 </Border>
@@ -237,6 +272,13 @@
                       <ComboBoxItem Content="{ui:Loc Standard}" Tag="standard"/>
                       <ComboBoxItem Content="{ui:Loc Small}" Tag="small"/>
                     </ComboBox>
+                    <CheckBox x:Name="MilestonesCheck" Content="{ui:Loc Milestones}"/>
+                  </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                  <StackPanel>
+                    <TextBlock Text="{ui:Loc Behavior}" Style="{StaticResource SectionTitle}"/>
+                    <ui:WorkToolsOptions x:Name="WorkTools"/>
                     <CheckBox x:Name="TopmostCheck" Content="{ui:Loc KeepWindowOnTop}"/>
                     <CheckBox x:Name="TrayCheck" Content="{ui:Loc MinimizeToSystemTray}"/>
                     <CheckBox x:Name="StartupCheck" Content="{ui:Loc StartWithWindows}"/>
@@ -249,6 +291,7 @@
                 <Border Style="{StaticResource Card}">
                   <StackPanel>
                     <TextBlock Text="{ui:Loc StorageAndReports}" Style="{StaticResource SectionTitle}"/>
+                    <Button Content="{ui:Loc StorageTools}" Tag="storage" Click="ActionClick" HorizontalAlignment="Left" Margin="0,10,0,6"/>
                     <CheckBox x:Name="SaveLogCheck" Content="{ui:Loc SaveWorkHistory}"/>
                     <CheckBox x:Name="AutoReportCheck" Content="{ui:Loc OpenTodaySReportOnCloseOrReset}"/>
                     <TextBlock Text="{ui:Loc ExportFolder}" Margin="0,12,0,0"/>
@@ -274,7 +317,34 @@
               </StackPanel>
             </ScrollViewer>
             <Border Grid.Row="1" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
-              <Button Content="{ui:Loc SavePreferences}" Tag="save-settings" ui:ButtonIcon.Glyph="" Click="ActionClick" HorizontalAlignment="Left"/>
+              <StackPanel>
+                <WrapPanel>
+                  <Button x:Name="SaveStart" Content="{ui:Loc SaveStart}" FontWeight="SemiBold" MinWidth="150" Tag="save-start" Click="ActionClick" Margin="0,0,8,4">
+                    <Button.ContentTemplate>
+                      <DataTemplate>
+                        <TextBlock Text="{Binding}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                      </DataTemplate>
+                    </Button.ContentTemplate>
+                    <Button.Style>
+                      <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                        <Style.Triggers>
+                          <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                              <Condition Property="IsPressed" Value="False"/>
+                              <Condition Property="IsKeyboardFocused" Value="False"/>
+                              <Condition Property="IsMouseOver" Value="False"/>
+                            </MultiTrigger.Conditions>
+                            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
+                          </MultiTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </Button.Style>
+                  </Button>
+                  <Button Content="{ui:Loc SavePreferences}" MinWidth="160" Tag="save-settings" ui:ButtonIcon.Glyph="" Click="ActionClick" HorizontalAlignment="Left"/>
+                  <TextBlock x:Name="DirtyNote" Text="{ui:Loc UnsavedPreferences}" Style="{StaticResource Caption}" Visibility="Collapsed" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                </WrapPanel>
+              </StackPanel>
             </Border>
           </Grid>
         </TabItem>

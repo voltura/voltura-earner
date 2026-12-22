@@ -17,13 +17,23 @@
       </Style.Triggers>
     </Style>
   </UserControl.Resources>
-  <StackPanel>
-    <Border x:Name="EarningsCard" Style="{StaticResource Card}">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+    <Button x:Name="RetrySave" Visibility="Collapsed" Content="{ui:Loc LiveRetry}" AutomationProperties.LiveSetting="Assertive" BorderBrush="{DynamicResource ErrorAccentBrush}" Tag="retry-save" Click="ActionClick" Margin="0,0,0,6" MinWidth="0"/>
+    <Border x:Name="EarningsCard" Grid.Row="1" Style="{StaticResource Card}">
       <StackPanel>
-        <TextBlock x:Name="NetEarningsHeading" Text="{ui:Loc NETEARNINGS}" Style="{StaticResource Caption}"/>
-        <TextBlock x:Name="NetEarnings" Text="0.00 USD" FontSize="36" FontWeight="SemiBold" Margin="0,8,0,4" ToolTipService.IsEnabled="{DynamicResource TooltipsEnabled}"/>
+        <Grid>
+          <Button x:Name="Privacy" Content="&#xE890;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Width="32" MinWidth="0" Height="28" MinHeight="0" Padding="0" HorizontalAlignment="Right" Tag="live-privacy" Click="ActionClick"/>
+          <TextBlock x:Name="ShortTime" Visibility="Collapsed" Text="{Binding Text, ElementName=WorkedTime}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,42,0" AutomationProperties.Name="{ui:Loc TIMEWORKED}"/>
+          <TextBlock VerticalAlignment="Center" Margin="0,0,36,0" x:Name="NetEarningsHeading" Text="{ui:Loc NETEARNINGS}" Style="{StaticResource Caption}"/>
+        </Grid>
+        <TextBlock x:Name="NetEarnings" Text="0.00 USD" FontSize="36" FontWeight="SemiBold" Margin="0,0,0,4" ToolTipService.IsEnabled="{DynamicResource TooltipsEnabled}"/>
         <TextBlock x:Name="GrossEarnings" Style="{StaticResource Caption}"/>
-        <Separator x:Name="EarningsSeparator" Height="1" Margin="0,12"/>
+        <Separator x:Name="EarningsSeparator" Height="1" Margin="0,7"/>
         <Grid x:Name="TimeDetails">
           <Grid.ColumnDefinitions>
             <ColumnDefinition/>
@@ -39,13 +49,15 @@
             <TextBlock x:Name="OvertimePay" Style="{StaticResource Caption}" Margin="0,3,0,0"/>
           </StackPanel>
         </Grid>
+        <TextBlock x:Name="Remaining" Style="{StaticResource Caption}" ToolTip="{ui:Loc LimitExplanation}" AutomationProperties.HelpText="{ui:Loc LimitExplanation}"/>
+        <TextBlock x:Name="Forecast" Style="{StaticResource Caption}" Visibility="Collapsed"/>
         <ProgressBar x:Name="DayProgress" Minimum="0" Maximum="100" Height="8" Margin="0,12,0,8" ToolTipService.IsEnabled="{DynamicResource TooltipsEnabled}"/>
         <TextBlock x:Name="TargetText" Style="{StaticResource Caption}"/>
       </StackPanel>
     </Border>
-    <Border x:Name="TaskCard" Style="{StaticResource Card}">
+    <Border x:Name="TaskCard" Grid.Row="2" Style="{StaticResource Card}">
       <StackPanel>
-        <TextBlock Text="{ui:Loc Task}" FontWeight="SemiBold"/>
+        <TextBlock x:Name="TaskLabel" Text="{ui:Loc Task}" FontWeight="SemiBold"/>
         <ComboBox x:Name="TaskChoice" Margin="0,10,0,14" MinHeight="38" AutomationProperties.Name="{ui:Loc ActiveTask}" SelectionChanged="TaskChanged"/>
         <WrapPanel>
           <Grid x:Name="StartSplit" Width="180" Margin="0,0,10,8">
@@ -53,7 +65,27 @@
               <ColumnDefinition Width="4*"/>
               <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <Button x:Name="StartPause" Content="{ui:Loc Start}" MinWidth="0" Tag="toggle" ui:ButtonIcon.Glyph="" Click="ActionClick">
+            <Button x:Name="StartPause" FontWeight="SemiBold" Content="{ui:Loc Start}" MinWidth="0" Tag="toggle" ui:ButtonIcon.Glyph="" Click="ActionClick">
+              <Button.ContentTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                </DataTemplate>
+              </Button.ContentTemplate>
+              <Button.Style>
+                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                  <Style.Triggers>
+                    <MultiTrigger>
+                      <MultiTrigger.Conditions>
+                        <Condition Property="IsPressed" Value="False"/>
+                        <Condition Property="IsKeyboardFocused" Value="False"/>
+                        <Condition Property="IsMouseOver" Value="False"/>
+                      </MultiTrigger.Conditions>
+                      <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                      <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
+                    </MultiTrigger>
+                  </Style.Triggers>
+                </Style>
+              </Button.Style>
               <Button.Resources>
                 <CornerRadius x:Key="ButtonCornerRadius">8,0,0,8</CornerRadius>
               </Button.Resources>
@@ -61,7 +93,7 @@
             <Button x:Name="StartOptions" Grid.Column="1" Style="{StaticResource StartOptionsButton}" MinWidth="0" Padding="0" Click="StartOptionsClick" ContextMenuOpening="StartMenuOpening" ToolTip="{ui:Loc StartOptions}" AutomationProperties.Name="{ui:Loc StartOptions}">
               <Button.Content>
                 <Grid Width="16" Height="16">
-                  <Path Data="M2,8 L14,8 M8,2 L8,14" Stroke="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource Self}}" StrokeThickness="1.3"/>
+                  <Path Data="M3,6 L8,11 L13,6" Stroke="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource Self}}" StrokeThickness="1.3"/>
                 </Grid>
               </Button.Content>
               <Button.Resources>
@@ -93,5 +125,5 @@
         <TextBlock x:Name="PersistenceNote" Style="{StaticResource Caption}" Text="{ui:Loc AutoSaveOn}"/>
       </StackPanel>
     </Border>
-  </StackPanel>
+  </Grid>
 </UserControl>

@@ -1,6 +1,6 @@
 # Third-party notices
 
-MiniExcel 1.46.0 is distributed under the Apache License 2.0. Copyright Wei Lin and MiniExcel contributors. See ThirdPartyNotices/MiniExcel-LICENSE.txt for the full license.
+MiniExcel 2.0.1 (including MiniExcel.Core, MiniExcel.Csv and MiniExcel.OpenXml) is distributed under the Apache License 2.0. Copyright Wei Lin and MiniExcel contributors. See ThirdPartyNotices/MiniExcel-LICENSE.txt for the full license.
 
 Full installers and portable packages include the .NET runtime and Windows Desktop runtime license/notice files under ThirdPartyNotices. Standard installers use the separately installed Microsoft .NET Desktop Runtime.
 

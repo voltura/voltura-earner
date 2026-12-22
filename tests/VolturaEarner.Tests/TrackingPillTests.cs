@@ -22,6 +22,7 @@ public sealed class TrackingPillTests(WpfTestFixture fixture)
 
         fixture.Run(() =>
         {
+            SetupTests.Configured(root);
             runtime = new(new(root, false, true));
             runtime.Window.Opacity = runtime.LiveWindow.Opacity = 0;
             runtime.Window.ShowActivated = runtime.LiveWindow.ShowActivated = false;

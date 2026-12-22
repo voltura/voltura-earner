@@ -19,7 +19,21 @@ public sealed class JsonStore<T>(string path, Action<T> validate) : IDisposable
 
         try
         {
-            stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 65536, true);
+            // Windows ReplaceFile briefly owns both names. Readers can finish on the
+            // original handle while the new version is being published.
+            for (var attempt = 0; ; attempt++)
+            {
+                try
+                {
+                    stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete, 65536, true);
+                    break;
+                }
+                catch (IOException error) when (attempt < 3 && ((error.HResult & 0xFFFF) is 32 or 33 ||
+                    (error is FileNotFoundException && (attempt == 0 || File.Exists(path + ".previous")))))
+                {
+                    await Task.Delay(TimeSpan.FromMilliseconds(15 << attempt), token);
+                }
+            }
         }
         catch (FileNotFoundException)
         {
@@ -52,7 +66,11 @@ public sealed class JsonStore<T>(string path, Action<T> validate) : IDisposable
 
     public Task SaveAsync(T value, CancellationToken token = default) => SaveAsync(value, true, token);
 
-    public async Task SaveAsync(T value, bool overwrite, CancellationToken token = default)
+    internal JsonStore<T> Sibling(string file) => new(file, validate);
+
+    public Task SaveAsync(T value, bool overwrite, CancellationToken token = default) => SaveAsync(value, overwrite, null, token);
+
+    internal async Task SaveAsync(T value, bool overwrite, string? backup, CancellationToken token)
     {
         await _write.WaitAsync(token);
 
@@ -85,7 +103,16 @@ public sealed class JsonStore<T>(string path, Action<T> validate) : IDisposable
 
                     token.ThrowIfCancellationRequested();
                     // A file that appeared after an absent-file load belongs to another history.
-                    File.Move(pending, path, overwrite && !_loadedMissing);
+
+                    if (backup is not null && overwrite && !_loadedMissing && File.Exists(path))
+                    {
+                        File.Replace(pending, path, backup);
+                    }
+                    else
+                    {
+                        File.Move(pending, path, overwrite && !_loadedMissing);
+                    }
+
                     _loadedMissing = false;
                 }
                 finally

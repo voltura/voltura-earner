@@ -14,7 +14,7 @@ using Forms = System.Windows.Forms;
 
 namespace VolturaEarner;
 
-internal sealed class AppRuntime : IAsyncDisposable
+internal sealed partial class AppRuntime : IAsyncDisposable
 {
     private readonly AppPaths _paths;
     private readonly TimeProvider _clock;
@@ -57,6 +57,7 @@ internal sealed class AppRuntime : IAsyncDisposable
 
     public AppRuntime(AppPaths paths, TimeProvider? clock = null, Func<Window, AppSettings, AppSettings>? editTasks = null, UpdateService? updates = null, Action<string>? openReport = null)
     {
+        _feedback = new(Window, LiveWindow);
         _paths = paths;
         _clock = clock ?? TimeProvider.System;
         _editTasks = editTasks ?? EditorDialogs.Tasks;
@@ -100,7 +101,7 @@ internal sealed class AppRuntime : IAsyncDisposable
 
         if (storedSettings is null)
         {
-            settings = settings with { Tasks = [Strings.Current["DefaultTask"]], SelectedTask = Strings.Current["DefaultTask"] };
+            settings = settings with { HourlyRate = 0, CustomOvertimeRate = 0, Tasks = [Strings.Current["DefaultTask"]], SelectedTask = Strings.Current["DefaultTask"] };
         }
 
         _workStore.Dispose();
@@ -109,7 +110,7 @@ internal sealed class AppRuntime : IAsyncDisposable
 
         _workLock = await Task.Run(() => WorkHistoryLock.Acquire(_workStore.FilePath, requireDirectory: !string.IsNullOrWhiteSpace(settings.WorkDirectory)), _stop.Token);
 
-        var data = await _workStore.LoadAsync(requireDirectory: !string.IsNullOrWhiteSpace(settings.WorkDirectory), _stop.Token) ?? WorkData.Empty;
+        var data = await LoadHistoryAsync(settings);
 
         _startupDataPath = null;
         Session = await Task.Run(() => new TrackingSession(settings, data, _clock), _stop.Token);
@@ -136,6 +137,7 @@ internal sealed class AppRuntime : IAsyncDisposable
         _updates.Start(settings.AutomaticUpdates);
         UpdateChanged();
         Refresh();
+        ConfigureWorkTools();
     }
 
     private string WorkPath(AppSettings settings) => Path.GetFullPath(Path.Combine(string.IsNullOrWhiteSpace(settings.WorkDirectory)
@@ -333,7 +335,7 @@ internal sealed class AppRuntime : IAsyncDisposable
         {
             Session.Settle();
             HandleNotices();
-            await SaveWorkAsync();
+            await SaveWorkAsync(_stop.Token, checkpoint: true);
             // A visible view can settle a boundary while the earlier snapshot is being written.
             Session.Settle();
             HandleNotices();
@@ -355,15 +357,20 @@ internal sealed class AppRuntime : IAsyncDisposable
         }
     }
 
+    private string? _rateNotice;
+
     private void HandleNotices()
     {
         var newDay = Session.NewDayPending;
 
         if (Session.OvertimePending || Session.DailyLimitReached)
         {
+            var rates = Session.Settings.RatesFor(Session.Settings.SelectedTask);
             var message = Session.DailyLimitReached
                 ? Strings.Current["DailyLimitReachedOvertimeIsDisabled"]
-                : Strings.Current.Format("OvertimeNotice", $"{Session.Settings.OvertimeRate:N2} {Session.Settings.Currency}");
+                : Window.LiveView.Discreet
+                    ? Strings.Current["Overtime"]
+                    : Strings.Current.Format("OvertimeNotice", $"{rates.OvertimeRate:N2} {rates.Currency}");
 
             _tray?.ShowBalloonTip(8000, "Voltura Earner", message, Forms.ToolTipIcon.Info);
 
@@ -372,6 +379,7 @@ internal sealed class AppRuntime : IAsyncDisposable
                 SystemSounds.Exclamation.Play();
             }
 
+            _rateNotice = message;
             Window.StatusText.Text = message;
         }
 
@@ -414,6 +422,7 @@ internal sealed class AppRuntime : IAsyncDisposable
                 : Strings.Current["Paused"])}\n{Strings.Current.Format("WorkedToday", ReportService.Duration(summary.RegularTicks + summary.OvertimeTicks))}";
         }
 
+        _feedback.Sync(Session.Running, Session.Settings.SaveWorkLog);
         Schedule();
     }
 
@@ -468,7 +477,7 @@ internal sealed class AppRuntime : IAsyncDisposable
 
     internal Task SaveWorkAsync() => SaveWorkAsync(_stop.Token);
 
-    private async Task SaveWorkAsync(CancellationToken token)
+    private async Task SaveWorkCoreAsync(CancellationToken token, bool checkpoint = false)
     {
         if (!Session.Settings.SaveWorkLog)
         {
@@ -479,6 +488,21 @@ internal sealed class AppRuntime : IAsyncDisposable
 
         try
         {
+            if (_savedRevision == Session.Revision)
+            {
+                return;
+            }
+
+            if (checkpoint && Session.ActiveCheckpoint() is { } active)
+            {
+                using var journal = _workStore.Sibling(JournalPath);
+
+                await journal.SaveAsync(active, token);
+                OnWorkSaved();
+
+                return;
+            }
+
             var snapshot = await Task.Run(Session.Snapshot, token);
 
             if (snapshot.Revision == _savedRevision)
@@ -486,8 +510,9 @@ internal sealed class AppRuntime : IAsyncDisposable
                 return;
             }
 
-            await _workStore.SaveAsync(snapshot.Data, token);
+            await PersistHistoryAsync(snapshot.Data, false, token);
             _savedRevision = snapshot.Revision;
+            OnWorkSaved();
         }
         finally
         {
@@ -585,7 +610,9 @@ internal sealed class AppRuntime : IAsyncDisposable
 
             await ExportAsync(action == "export-today"
                 ? ReportPeriod.Today
-                : Window.Period, true, false);
+                : Window.Period, true, false, selection: action == "export"
+                    ? Window.CurrentReport(Session.Today)
+                    : null);
 
             return;
         }
@@ -627,6 +654,13 @@ internal sealed class AppRuntime : IAsyncDisposable
 
         try
         {
+            if (Session.Settings.FirstRun && action is "add-record" or "tasks" or "select-task")
+            {
+                RequestSetup();
+
+                return;
+            }
+
             switch (action)
             {
                 case "topmost":
@@ -634,22 +668,28 @@ internal sealed class AppRuntime : IAsyncDisposable
                     Window.TopmostCheck.IsChecked = Session.Settings.AlwaysOnTop;
                     break;
                 case "toggle":
-                    if (Session.Running)
-                    {
-                        Session.Pause();
-                        await SaveWorkAsync();
-                    }
-                    else
-                    {
-                        await SaveWorkAsync();
-                        Session.Start((string?)Window.TaskChoice.SelectedItem ?? Session.Settings.SelectedTask, false);
-                    }
-
+                    await TrackAsync(TrackingCommand.Toggle);
                     break;
                 case "start-regular":
+                    await TrackAsync(TrackingCommand.Regular);
+                    break;
                 case "start-overtime":
+                    await TrackAsync(TrackingCommand.Overtime);
+                    break;
+                case "day-review":
+                    ShowDayReview();
+                    break;
+                case "retry-save":
                     await SaveWorkAsync();
-                    Session.Start((string?)Window.TaskChoice.SelectedItem ?? Session.Settings.SelectedTask, action == "start-overtime");
+                    break;
+                case "live-privacy":
+                    Window.LiveView.Discreet = LiveWindow.LiveView.Discreet = !Window.LiveView.Discreet;
+
+                    if (Window.LiveView.Discreet && Window.StatusText.Text == _rateNotice)
+                    {
+                        _feedback.TrackingChanged(Session.Running, Session.Settings.SaveWorkLog);
+                    }
+
                     break;
                 case "select-task":
                     await SaveSettingsAsync(Session.Settings with { SelectedTask = (string?)Window.TaskChoice.SelectedItem ?? Session.Settings.SelectedTask });
@@ -659,34 +699,16 @@ internal sealed class AppRuntime : IAsyncDisposable
                     await SaveSettingsAsync(_editTasks(Window, Session.Settings));
                     break;
                 case "save-settings":
-                    var settings = Window.ReadSettings(Session.Settings);
-                    var applyToday = Window.ApplyTodayCheck.IsChecked == true;
-
-                    Session.Pause();
-                    await SaveWorkAsync();
-                    await SaveSettingsAsync(settings);
-
-                    if (applyToday)
-                    {
-                        var snapshot = await Task.Run(Session.Snapshot);
-                        var data = snapshot.Data with
-                        {
-                            Days = snapshot.Data.Days.Select(d => d.Date == Session.Today
-                                ? d with { TargetHours = settings.DailyHours, Cost = settings.DailyCost, Currency = settings.Currency }
-                                : d).ToArray()
-                        };
-
-                        await CommitDraftAsync(data);
-                    }
-
-                    Window.Populate(settings);
-                    Window.StatusText.Text = Strings.Current["PreferencesSavedTrackingPaused"];
+                case "save-start":
+                    await ApplyPreferencesAsync(action == "save-start");
                     break;
                 case "automatic-updates":
                     await SaveSettingsAsync(Session.Settings with { AutomaticUpdates = Window.AutomaticUpdatesCheck.IsChecked == true });
                     break;
                 case "reset":
                 case "erase":
+                    var requestedDay = Session.Today;
+
                     if (Confirm(action == "reset"
                         ? Strings.Current["EraseTodaySWorkOtherDaysWillBeKept"]
                         : Strings.Current["EraseAllHistoryThisCannotBeUndone"], Strings.Current["Erase"], "\uE74D"))
@@ -698,20 +720,28 @@ internal sealed class AppRuntime : IAsyncDisposable
                             await ExportAsync(ReportPeriod.Today, false, true);
                         }
 
-                        var data = (await Task.Run(Session.Snapshot)).Data;
                         var replacement = action == "erase"
                             ? WorkData.Empty
-                            : data with { Entries = data.Entries.Where(e => e.Date != Session.Today).ToArray(), Days = data.Days.Where(d => d.Date != Session.Today).ToArray() };
+                            : await Task.Run(() => HistoryRecovery.Filter(Session.Snapshot().Data, d => d != requestedDay));
 
-                        await CommitDraftAsync(replacement, true);
+                        await CommitDraftAsync(replacement, true, action == "reset"
+                            ? requestedDay
+                            : null);
+                        ClearUndo();
                         await RefreshHistoryAsync();
                     }
 
+                    break;
+                case "undo-delete":
+                    await UndoDeleteAsync();
                     break;
                 case "add-record":
                 case "edit-record":
                 case "delete-record":
                     await EditRecordAsync(action);
+                    break;
+                case "storage":
+                    await StorageToolsAsync();
                     break;
                 case "export-folder":
                 case "data-folder":
@@ -832,7 +862,15 @@ internal sealed class AppRuntime : IAsyncDisposable
             {
                 replacementLock = await Task.Run(() => WorkHistoryLock.Acquire(workPath), _stop.Token);
 
-                var snapshot = (await Task.Run(Session.Snapshot)).Data;
+                var snapshot = previous.SaveWorkLog
+                    ? (await Task.Run(Session.Snapshot)).Data
+                    : await _workStore.LoadAsync(_stop.Token) ?? WorkData.Empty;
+
+                if (await Task.Run(() => File.Exists(workPath + ".active") || File.Exists(workPath + ".previous")))
+                {
+                    throw new InvalidOperationException(Strings.Current["ThisFolderHasWorkHistoryChooseAnEmptyFolder"]);
+                }
+
                 var existing = await replacement.LoadAsync();
 
                 if (existing is null)
@@ -918,9 +956,10 @@ internal sealed class AppRuntime : IAsyncDisposable
         UpdateTrayMenuTheme();
         _updates.Start(settings.AutomaticUpdates);
         UpdateChanged();
+        ConfigureWorkTools();
     }
 
-    private async Task CommitDraftAsync(WorkData draft, bool force = false)
+    private async Task CommitDraftAsync(WorkData draft, bool force = false, DateOnly? resetDay = null, bool purge = false)
     {
         await Task.Run(draft.Validate);
         await _saveGate.WaitAsync();
@@ -929,11 +968,21 @@ internal sealed class AppRuntime : IAsyncDisposable
         {
             if (Session.Settings.SaveWorkLog || force)
             {
-                await _workStore.SaveAsync(draft, _stop.Token);
+                var persisted = draft;
+
+                if (!Session.Settings.SaveWorkLog && resetDay is { } day)
+                {
+                    var baseline = await _workStore.LoadAsync(_stop.Token) ?? WorkData.Empty;
+
+                    persisted = await Task.Run(() => HistoryRecovery.Filter(baseline, d => d != day));
+                }
+
+                await PersistHistoryAsync(persisted, force || purge, _stop.Token, erase: force && resetDay is null);
+                OnWorkSaved();
             }
 
             await Task.Run(() => Session.Replace(draft), _stop.Token);
-            _savedRevision = Session.Settings.SaveWorkLog || force
+            _savedRevision = Session.Settings.SaveWorkLog
                 ? Session.Revision
                 : -1;
         }
@@ -979,9 +1028,10 @@ internal sealed class AppRuntime : IAsyncDisposable
             }
         }
 
+        var data = (await Task.Run(Session.Snapshot)).Data;
         var replacement = action == "delete-record"
             ? null
-            : EditorDialogs.Entry(Window, Session.Settings, selected);
+            : EditorDialogs.Entry(Window, Session.Settings, selected, data.Entries);
 
         if (action == "delete-record"
             ? !Confirm(Strings.Current["DeleteTheSelectedWorkEntry"], Strings.Current["Delete"], "\uE74D")
@@ -990,7 +1040,6 @@ internal sealed class AppRuntime : IAsyncDisposable
             return;
         }
 
-        var data = (await Task.Run(Session.Snapshot)).Data;
         var entries = data.Entries.Where(e => e.Id != selected?.Id).ToList();
         var days = data.Days.ToList();
 
@@ -1006,9 +1055,17 @@ internal sealed class AppRuntime : IAsyncDisposable
 
         var occupied = entries.Select(e => e.Date).ToHashSet();
 
-        await CommitDraftAsync(new(1, entries.ToArray(), days.Where(d => occupied.Contains(d.Date)).ToArray()));
+        await CommitDraftAsync(new(1, entries.ToArray(), days.Where(d => occupied.Contains(d.Date)).ToArray()), purge: action == "delete-record");
+
+        if (selected != null && action == "delete-record")
+        {
+            RememberDeleted(selected, data.Days.Single(d => d.Date == selected.Date));
+        }
+
         await RefreshHistoryAsync();
-        Window.StatusText.Text = Strings.Current["WorkLogSavedTrackingPaused"];
+        Window.StatusText.Text = Strings.Current[Session.Settings.SaveWorkLog
+            ? "WorkLogSavedTrackingPaused"
+            : "AutoSaveOffUnsavedWork"];
     }
 
     private async Task RefreshHistoryAsync()
@@ -1019,22 +1076,37 @@ internal sealed class AppRuntime : IAsyncDisposable
 
         _historyStop = cancellation;
 
-        var period = Window.Period;
-        var today = Session.Today;
-        var firstDay = CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek;
+        Session.Settle();
+
+        var range = Window.CurrentReport(Session.Today);
+        var stamp = DateTime.Now;
+
 
         try
         {
             var result = await Task.Run(() =>
             {
-                var entries = ReportService.Select(Session.Snapshot().Data, today, period, firstDay);
+                var data = Session.Snapshot().Data;
+                var filtered = range.Filter(data);
+                var entries = filtered.Entries;
+                var costs = filtered.Days.Where(d => d.Cost > 0).GroupBy(d => d.Currency).ToDictionary(g => g.Key, g => g.Sum(d => d.Cost));
+                var gross = entries.GroupBy(d => d.Currency).ToDictionary(g => g.Key, g => g.Sum(d => d.Earned));
+                var net = string.Join(" · ", gross.Keys.Union(costs.Keys).Select(c => $"{Strings.Current["DailyCost"]} {costs.GetValueOrDefault(c):N2} {c} · {Strings.Current["Net"]} {gross.GetValueOrDefault(c) - costs.GetValueOrDefault(c):N2} {c}"));
 
-                return (Groups: WorkLogGroup.Create(entries), Totals: WorkLogTotals.Create(entries));
+                return (Groups: WorkLogGroup.Create(entries), Totals: WorkLogTotals.Create(entries), Tasks: data.Entries.Select(e => e.Task).Distinct().Order().ToArray(), Net: net);
             }, cancellation.Token);
 
             cancellation.Token.ThrowIfCancellationRequested();
             Window.WorkGrid.ItemsSource = result.Groups;
             Window.WorkTotals.DataContext = result.Totals;
+            Window.HistoryTasks = result.Tasks;
+            Window.NetLabel.Text = range.Task == null
+                ? result.Net
+                : Strings.Current["FilterGrossOnly"];
+            Window.AsOfLabel.Text = Strings.Current.Format("AsOf", stamp.ToString("T", CultureInfo.CurrentCulture));
+            Window.RangeLabel.Text = $"{range.Task ?? Strings.Current["AllTasks"]} · {(range.Label == ""
+                ? Strings.Current["AllHistory"]
+                : range.Label)}";
         }
         finally
         {
@@ -1047,7 +1119,7 @@ internal sealed class AppRuntime : IAsyncDisposable
         }
     }
 
-    internal async Task ExportAsync(ReportPeriod period, bool choosePath, bool autoOpen, CancellationToken token = default)
+    internal async Task ExportAsync(ReportPeriod period, bool choosePath, bool autoOpen, ReportRange? selection = null, CancellationToken token = default)
     {
         if (!_exportTask.IsCompleted)
         {
@@ -1062,7 +1134,7 @@ internal sealed class AppRuntime : IAsyncDisposable
 
         try
         {
-            await ExportCoreAsync(period, choosePath, autoOpen, token);
+            await ExportCoreAsync(period, choosePath, autoOpen, selection, token);
         }
         finally
         {
@@ -1070,7 +1142,7 @@ internal sealed class AppRuntime : IAsyncDisposable
         }
     }
 
-    private async Task ExportCoreAsync(ReportPeriod period, bool choosePath, bool autoOpen, CancellationToken token)
+    private async Task ExportCoreAsync(ReportPeriod period, bool choosePath, bool autoOpen, ReportRange? selection, CancellationToken token)
     {
         var directory = string.IsNullOrWhiteSpace(Session.Settings.ExportDirectory)
             ? Path.Combine(_paths.Data, "Exports")
@@ -1101,7 +1173,7 @@ internal sealed class AppRuntime : IAsyncDisposable
 
             var snapshot = await Task.Run(Session.Snapshot, cancellation.Token);
 
-            path = await ReportService.ExportAsync(snapshot.Data, Session.Today, period, CultureInfo.CurrentCulture, path, Strings.Current.LanguageId, overwrite: choosePath, cancellation.Token);
+            path = await ReportService.ExportAsync(snapshot.Data, Session.Today, period, CultureInfo.CurrentCulture, path, Strings.Current.LanguageId, overwrite: choosePath, selection, cancellation.Token);
             Window.StatusText.Text = Strings.Current.Format("ReportSaved", path);
 
             if (autoOpen || choosePath)
@@ -1247,7 +1319,7 @@ internal sealed class AppRuntime : IAsyncDisposable
                 if (Session.Settings.AutoShowReport)
                 {
                     // Save the report without starting another app during Windows shutdown.
-                    await ExportAsync(ReportPeriod.Today, false, false, token);
+                    await ExportAsync(ReportPeriod.Today, false, false, token: token);
                 }
             }
 
@@ -1312,9 +1384,13 @@ internal sealed class AppRuntime : IAsyncDisposable
     internal void ReportError(string context, Exception error)
     {
         _log.Record(context, error);
-        Window.StatusText.Text = context + (Session.Settings.ShowErrors
-            ? " " + error.Message
-            : " " + Strings.Current["SeeAppLog"]);
+        Window.StatusText.Text = (_feedback.Failed
+            ? Strings.Current["SaveFailedTrackingPausedStartToRetry"]
+            : context) + (Session.Settings.ShowErrors
+                ? " " + error.Message
+                : Session.Settings.Logging
+                    ? " " + Strings.Current["SeeAppLog"]
+                    : "");
     }
     internal void ReportStartupError(Exception error)
     {
@@ -1333,6 +1409,9 @@ internal sealed class AppRuntime : IAsyncDisposable
             return;
         }
 
+        ClearUndo();
+        DisposeWorkTools();
+        _feedback.Dispose();
         _disposed = true;
         _stop.Cancel();
         _historyStop?.Cancel();
