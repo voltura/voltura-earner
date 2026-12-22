@@ -61,3 +61,6 @@
 #*.PDF   diff=astextplain
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
+
+# Keep the embedded update key identical across Windows and CI checkouts.
+*.pem text eol=lf
